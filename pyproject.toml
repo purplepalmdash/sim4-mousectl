@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sims4-mousectl"
+version = "1.0.0"
+description = "Linux lighting control for the SteelSeries The Sims 4 Gaming Mouse (1038:1386)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["steelseries", "the sims 4", "gaming mouse", "rgb", "hidraw", "linux"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Hardware",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.scripts]
+sims4-mousectl = "sims4_mousectl.cli:main"
+
+[tool.setuptools]
+packages = ["sims4_mousectl"]

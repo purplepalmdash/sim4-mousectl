@@ -1,0 +1,4 @@
+# SteelSeries "The Sims 4 Gaming Mouse" (USB 1038:1386)
+# Give the logged-in desktop user access to the mouse's hidraw nodes so
+# sims4-mousectl can run without root.  Installed by ./install.sh.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1038", ATTRS{idProduct}=="1386", MODE="0660", GROUP="plugdev", TAG+="uaccess"
