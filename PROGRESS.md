@@ -23,7 +23,7 @@ Working progress log for the project (last updated: 2026-12-26, evening session)
 | Docs: IMPLEMENTATION / TECHNICAL / TESTING / RELEASE / PROGRESS / RELEASE_NOTES; README (zh+en), protocol, CHANGELOG, CONTRIBUTING | ✅ written | `docs/`, root files |
 | Screenshots (main, LED dialog, Color Shift dialog) | ✅ in repo | `docs/images/*.png` |
 | Packaging: deb build script, packaging templates, release workflow | ✅ built & extracted-tested | `scripts/build-deb.sh`, `dist/` |
-| v1.1.0 commit + tag + push to GitHub & Gitee + release verification | 🔄 in progress at time of writing — see “Release log” below | |
+| v1.1.0 commit + tag + push to GitHub & Gitee + release verification | ✅ done — release published, CI/Release workflows green | see “Release log” below |
 | Restore mouse to steady red + flash saved | ✅ done after every hardware test | `scripts/hw_verify.py` leaves red saved |
 
 ## Timeline (2026-12-26)
@@ -63,11 +63,32 @@ Working progress log for the project (last updated: 2026-12-26, evening session)
 
 ## Release log
 
-*(filled in after the final commit/tag push — check `git log --oneline -5` and
-<https://github.com/purplepalmdash/sim4-mousectl/releases>)*
+### v1.1.0 — 2026-12-26 (published)
 
-* v1.1.0: pending push at the time this file was first written; the push, tag and GitHub
-  Actions release workflow are executed immediately afterwards from the same session.
+* Release commit **`5b1c6fa`** (`docs: 使用近似尺寸描述 1.1.0 发布包…`), annotated tag
+  **`v1.1.0`** (`a2dfb579…`); `main` and the tag were pushed to both remotes:
+  * GitHub `origin`: `main` → `5b1c6fa`, `v1.1.0` pushed;
+  * Gitee `gitee`: `main` → `5b1c6fa`, `v1.1.0` pushed.
+* GitHub Actions:
+  * CI (Python 3.10–3.13 matrix, unit tests + dry-run smoke) — **success** for `5b1c6fa`
+    on `main` and on the `v1.1.0` tag push;
+  * Release workflow (`v*` tag) — **success**; GitHub Release
+    <https://github.com/purplepalmdash/sim4-mousectl/releases/tag/v1.1.0> published by
+    `github-actions[bot]` with:
+    * `sims4-mousectl_1.1.0_all.deb` — 68,180 bytes,
+      sha256 `70c168886371381150ca8ed5c7b8af2b31feae76817629944f14ffeb3caed86f`
+    * `sims4-mousectl-1.1.0.tar.gz` — 438,470 bytes,
+      sha256 `d7e74dbe757d06d06db1bdd1b988c5f74b272c8f4470c488186efb4a0ecd2a97`
+    * `SHA256SUMS` — 189 bytes (canonical checksums for the GitHub-hosted assets)
+  * Local `dist/` build of the same tag differs slightly in `.deb` size/hash (dpkg-deb
+    version on the runner); the source tarball hash matches.  Use the published
+    `SHA256SUMS` for downloads.
+* History note: the intermediate commit `391b814` had a red CI run because its smoke step
+  already referenced `bin/sims4-mouse-panel` / `gui` before those files were committed in
+  the v1.1.0 feature commit; every run after the feature commit is green.
+* Gitee: mirrors code, `main` and tag `v1.1.0` (GitHub Release assets are the canonical
+  binary downloads; Gitee has no token configured in CI for automatic asset upload).
+* Final local device state: steady red, saved to flash (verified by `scripts/hw_verify.py`).
 
 ## Verified on hardware (summary)
 
