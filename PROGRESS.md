@@ -6,7 +6,7 @@ Working progress log for the project (last updated: 2026-12-26, evening session)
 * Repositories (dual remote):
   * GitHub `git@github.com:purplepalmdash/sim4-mousectl.git` (`origin`)
   * Gitee `git@gitee.com:dash1218/sim4-mousectl.git` (`gitee`)
-* Current release target: **v1.1.0** (v1.0.0 already published to both remotes)
+* Latest release: **v1.1.1** (v1.0.0, v1.1.0 and v1.1.1 are all published to both remotes)
 
 ## Status board
 
@@ -24,6 +24,7 @@ Working progress log for the project (last updated: 2026-12-26, evening session)
 | Screenshots (main, LED dialog, Color Shift dialog) | ✅ in repo | `docs/images/*.png` |
 | Packaging: deb build script, packaging templates, release workflow | ✅ built & extracted-tested | `scripts/build-deb.sh`, `dist/` |
 | v1.1.0 commit + tag + push to GitHub & Gitee + release verification | ✅ done — release published, CI/Release workflows green | see “Release log” below |
+| v1.1.1 patch release (install.sh desktop icon path fix + docs) | ✅ done — release published, CI/Release workflows green | see “Release log” below |
 | Restore mouse to steady red + flash saved | ✅ done after every hardware test | `scripts/hw_verify.py` leaves red saved |
 
 ## Timeline (2026-12-26)
@@ -89,6 +90,28 @@ Working progress log for the project (last updated: 2026-12-26, evening session)
 * Gitee: mirrors code, `main` and tag `v1.1.0` (GitHub Release assets are the canonical
   binary downloads; Gitee has no token configured in CI for automatic asset upload).
 * Final local device state: steady red, saved to flash (verified by `scripts/hw_verify.py`).
+
+### v1.1.1 — 2026-12-26 (published, latest)
+
+* Release commit **`23ec989`**, annotated tag **`v1.1.1`** (`7cb70542…`); `main` and tag
+  pushed to both remotes (`origin` GitHub, `gitee`).
+* Contents since 1.1.0: `install.sh` desktop entry `Icon=` uses the full `.svg` path
+  (`c02c0b2`), release log + docs/version bump to 1.1.1.
+* GitHub Actions for `23ec989`: CI #7 (main) and CI #8 (tag `v1.1.1`) **success**;
+  Release #2 **success**.
+* GitHub Release <https://github.com/purplepalmdash/sim4-mousectl/releases/tag/v1.1.1>
+  assets (from the release page):
+  * `sims4-mousectl_1.1.1_all.deb` — ≈ 67 KB,
+    sha256 `67e87c3e23905276d6c668d439d153b1b7e7e446dbd7f61a8f6f0d9e49b642be`
+  * `sims4-mousectl-1.1.1.tar.gz` — 429 KB,
+    sha256 `ee037fb13cbcbf95e9e35b6ff304287e9ffc08ac94179b02140f81b587a0c010`
+    (matches the local `dist/` build)
+  * `SHA256SUMS` — sha256 `b4323b3182bf45358fb8ac8fa8346d2dfab435340b767e533433f0947def4f07`
+* Local `dist/` build of `23ec989`: deb 68,684 bytes sha256 `e4b05137…45f58`, source
+  tarball 439,505 bytes sha256 `ee037fb1…0c010`.  The `.deb` hash differs from the runner
+  build (dpkg-deb version), so use the GitHub-hosted `SHA256SUMS` for downloads.
+* Gitee mirrors `main` = `23ec989` and tag `v1.1.1` (release assets remain canonical on
+  GitHub).
 
 ## Verified on hardware (summary)
 
