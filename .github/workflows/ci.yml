@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Check installer script syntax
+        run: sh -n install.sh
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: CLI dry-run smoke test
+        run: |
+          ./bin/sims4-mousectl --dry-run info
+          ./bin/sims4-mousectl --dry-run color red
+          ./bin/sims4-mousectl --dry-run preset ember --period 1 --repeat 1 --quiet
+          ./bin/sims4-mousectl list > /dev/null
