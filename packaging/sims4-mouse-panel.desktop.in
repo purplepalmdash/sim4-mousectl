@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Sims 4 Mouse Panel
+Name[zh_CN]=模拟人生4 鼠标控制面板
+Comment=Lighting, CPI and polling rate for the SteelSeries The Sims 4 Gaming Mouse
+Comment[zh_CN]=控制 SteelSeries《模拟人生4》鼠标的灯光、DPI 与回报率
+Exec=@LINK@
+Icon=@ICON@
+Terminal=false
+Categories=Settings;HardwareSettings;Utility;
+StartupNotify=false
