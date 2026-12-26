@@ -68,9 +68,10 @@ SIMS4_MOUSECTL_LIB=/tmp/debtest/usr/lib/sims4-mousectl /tmp/debtest/usr/bin/sims
 dpkg-deb --ctrl-tarfile dist/sims4-mousectl_1.1.0_all.deb | tar -xO ./md5sums | (cd /tmp/debtest && md5sum -c - | tail -n 3)
 ```
 
-Recorded result for 1.1.0: `.deb` 67,676 bytes, `dpkg-deb --info` reports architecture
-`all`, the wrapper commands above work from the extracted tree, all 30 files in `md5sums`
-verify OK, and the source tarball is 437,833 bytes.
+Recorded result for 1.1.0: the `.deb` is about 68 KB, `dpkg-deb --info` reports architecture
+`all`, the wrapper commands above work from the extracted tree, every entry in `md5sums`
+verifies OK, and the source tarball is about 440 KB (exact sizes and hashes are in the
+published `SHA256SUMS`).
 
 ## Automated release workflow
 
