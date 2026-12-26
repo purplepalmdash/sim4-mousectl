@@ -96,7 +96,7 @@ These were read from the same Engine 3 specification; they are listed for comple
 | --- | --- |
 | `04 00 LL …` | polling rate, `LL` = 1 (1000 Hz), 2 (500 Hz), 3 (250 Hz), 4 (125 Hz) |
 | `03 00 LL …` | resolution preset 1, `LL` = 1 (1600 DPI), 2 (1200), 3 (800), 4 (400) per the Engine UI mapping |
-| `01 00 00 …` | `reset`.  On the test mouse this made the device re-enumerate on the USB bus (firmware reset) and was followed by unexpected LED state; the tool never sends it. |
+| `01 00 00 …` | `reset`.  On the test mouse this re-enumerated the device on the USB bus (firmware reset) and left the LED off until a fresh `07 00` colour frame plus the all-zero frame was sent; the tool never sends it. |
 | `09 00 00 …` | `save_to_flash` (exposed as `sims4-mousectl save`) |
 
 Button and wheel mappings are declared as dummy structs in the descriptor; the Engine treats this
@@ -119,9 +119,12 @@ Checked on 2026-12-26 against a 1038:1386 mouse (firmware `1.50`, USB bus 3):
   emits one colour frame every 100 ms followed by the 32-zero-byte stop frame.
 * Unit tests (`python3 -m unittest discover -s tests`) cover frame construction, gradient maths,
   timing, CLI behaviour and hidraw socket discovery without hardware.
-
-Not verified on hardware: `preset`/`shift`/`breathe`/`rainbow` were verified at the frame level
-(exact packets, timing, terminating frame), but the visual effect was only confirmed indirectly
-via the steady-colour path; `--save` persistence across a power cycle was not re-tested.
+* Visual check: the owner watched a 27-second demo (`rainbow` 6 s, `breathe cyan` 4 s,
+  `preset spectrum` 4 s, `preset aurora` 8 s, `shift red,green,blue` 3 s, then steady red) and
+  confirmed every effect looked as described and that the LED ended red steady.
+* Flash persistence: `color '#19ff00' --save` followed by unplugging and replugging the mouse
+  brought the LED back in green steady; the red default was saved back afterwards.
+* Not verified on hardware: nothing known.  The polling-rate, DPI and reset commands listed above
+  remain untested and are not used by the tool.
 
 > AI生成

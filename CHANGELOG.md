@@ -18,8 +18,11 @@ All notable changes to this project are documented here.  The format loosely fol
 
 ### Verified
 
-* Steady colour, off, firmware query and the 10 Hz colour-shift frame stream against a real
-  1038:1386 mouse with firmware 1.50; frame format derived from the SteelSeries Engine 3 device
-  descriptors (3.3.3, 3.4.0, 3.12.0).
+* On a real 1038:1386 mouse with firmware 1.50: steady colour, off, firmware query, `--save`
+  persistence across a replug, and a visual check of all lighting effects (`rainbow`, `breathe`,
+  `preset spectrum`, `preset aurora`, `shift`) — every effect looked as expected.
+* Frame format and timing derived from the SteelSeries Engine 3 device descriptors (3.3.3, 3.4.0,
+  3.12.0): color-shift frames are `07 00 RR GG BB` streamed every 100 ms, closed by the all-zero
+  frame; confirmed on the wire with usbmon.
 
 > AI生成
