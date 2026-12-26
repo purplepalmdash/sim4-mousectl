@@ -49,9 +49,17 @@ COMMAND_DELAY = 0.010
 SEQUENCE_STEP_INTERVAL = 0.100
 
 CMD_RESET = 0x01
+CMD_RESOLUTION = 0x03
+CMD_POLLING_RATE = 0x04
 CMD_LED_COLOR = 0x07
 CMD_SAVE = 0x09
 CMD_FIRMWARE = 0x10
+
+#: DPI value -> level byte of the `03 00 level` command (Engine UI mapping).
+DPI_LEVELS = {1600: 0x01, 1200: 0x02, 800: 0x03, 400: 0x04}
+#: Polling rate (Hz) -> level byte of the `04 00 level` command.  The mouse is a
+#: full-speed HID device (endpoint interval 2 ms), so 1000 Hz is not offered.
+POLLING_LEVELS = {500: 0x02, 250: 0x03, 125: 0x04}
 
 RGB = Tuple[int, int, int]
 
@@ -81,6 +89,24 @@ def stop_sequence_frame() -> bytes:
 def save_frame() -> bytes:
     """Frame that stores the current lighting settings in the mouse flash."""
     return make_frame(bytes([CMD_SAVE, 0x00]))
+
+
+def resolution_frame(dpi: int) -> bytes:
+    """Frame that selects one of the four CPI presets (400/800/1200/1600 DPI)."""
+    try:
+        level = DPI_LEVELS[dpi]
+    except KeyError:
+        raise ValueError(f"unsupported DPI {dpi!r}; choose one of {sorted(DPI_LEVELS)}") from None
+    return make_frame(bytes([CMD_RESOLUTION, 0x00, level]))
+
+
+def polling_rate_frame(hz: int) -> bytes:
+    """Frame that selects the polling rate (125/250/500 Hz)."""
+    try:
+        level = POLLING_LEVELS[hz]
+    except KeyError:
+        raise ValueError(f"unsupported polling rate {hz!r}; choose one of {sorted(POLLING_LEVELS)}") from None
+    return make_frame(bytes([CMD_POLLING_RATE, 0x00, level]))
 
 
 def firmware_query_frame() -> bytes:

@@ -34,6 +34,25 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(len(protocol.save_frame()), 33)
         self.assertEqual(len(protocol.firmware_query_frame()), 33)
 
+    def test_resolution_frames(self):
+        self.assertEqual(protocol.resolution_frame(1600)[:4], bytes([0x00, 0x03, 0x00, 0x01]))
+        self.assertEqual(protocol.resolution_frame(1200)[:4], bytes([0x00, 0x03, 0x00, 0x02]))
+        self.assertEqual(protocol.resolution_frame(800)[:4], bytes([0x00, 0x03, 0x00, 0x03]))
+        self.assertEqual(protocol.resolution_frame(400)[:4], bytes([0x00, 0x03, 0x00, 0x04]))
+        self.assertEqual(len(protocol.resolution_frame(800)), 33)
+        for bad in (0, 1000, "800", True):
+            with self.assertRaises(ValueError):
+                protocol.resolution_frame(bad)
+
+    def test_polling_rate_frames(self):
+        self.assertEqual(protocol.polling_rate_frame(500)[:4], bytes([0x00, 0x04, 0x00, 0x02]))
+        self.assertEqual(protocol.polling_rate_frame(250)[:4], bytes([0x00, 0x04, 0x00, 0x03]))
+        self.assertEqual(protocol.polling_rate_frame(125)[:4], bytes([0x00, 0x04, 0x00, 0x04]))
+        self.assertEqual(len(protocol.polling_rate_frame(125)), 33)
+        for bad in (0, 1000, "500", False):
+            with self.assertRaises(ValueError):
+                protocol.polling_rate_frame(bad)
+
     def test_parse_firmware(self):
         self.assertEqual(protocol.parse_firmware(b"\x50\x01"), "1.50")
         self.assertEqual(protocol.parse_firmware(b"\x07\x02"), "2.07")

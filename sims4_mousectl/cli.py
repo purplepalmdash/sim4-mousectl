@@ -51,6 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  sims4-mousectl rainbow --period 8\n"
             "  sims4-mousectl off\n"
             "  sims4-mousectl info\n"
+            "  sims4-mousectl gui            # graphical panel in the browser (or: sims4-mouse-panel)\n"
         ),
     )
     parser.add_argument("-d", "--device", metavar="PATH", help="hidraw node (default: auto-detect)")
@@ -66,6 +67,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("info", help="show device path and firmware version")
     p.set_defaults(func=cmd_info)
+
+    p = sub.add_parser("gui", help="open the graphical configuration panel in your browser")
+    p.add_argument("--port", type=int, default=0, help="localhost port (default: pick a free port)")
+    p.add_argument("--no-browser", action="store_true", help="do not open a browser automatically")
+    p.set_defaults(func=cmd_gui)
 
     p = sub.add_parser("color", help="set a steady LED color")
     p.add_argument("color", help="RRGGBB, #RRGGBB, rgb(r,g,b) or a color name")
@@ -172,6 +178,20 @@ def cmd_info(args: argparse.Namespace) -> int:
     print(f"model:    {protocol.PRODUCT_NAME} ({protocol.VENDOR_ID:04x}:{protocol.PRODUCT_ID:04x})")
     print(f"firmware: {firmware if firmware else 'no reply (dry-run or unsupported)'}")
     return 0
+
+
+def cmd_gui(args: argparse.Namespace) -> int:
+    """Start the local web configuration panel (same as sims4-mouse-panel)."""
+    from .panel.launcher import main as panel_main
+
+    argv: List[str] = []
+    if args.dry_run:
+        argv.append("--dry-run")
+    if args.no_browser:
+        argv.append("--no-browser")
+    if args.port:
+        argv += ["--port", str(args.port)]
+    return panel_main(argv)
 
 
 def cmd_color(args: argparse.Namespace) -> int:

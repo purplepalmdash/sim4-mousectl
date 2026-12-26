@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sims4-mousectl"
-version = "1.0.0"
-description = "Linux lighting control for the SteelSeries The Sims 4 Gaming Mouse (1038:1386)"
+version = "1.1.0"
+description = "Linux lighting, CPI and polling control (CLI + graphical panel) for the SteelSeries The Sims 4 Gaming Mouse (1038:1386)"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
-keywords = ["steelseries", "the sims 4", "gaming mouse", "rgb", "hidraw", "linux"]
+keywords = ["steelseries", "the sims 4", "gaming mouse", "rgb", "hidraw", "linux", "gui"]
 classifiers = [
     "Environment :: Console",
     "License :: OSI Approved :: MIT License",
@@ -22,6 +22,10 @@ dependencies = []
 
 [project.scripts]
 sims4-mousectl = "sims4_mousectl.cli:main"
+sims4-mouse-panel = "sims4_mousectl.panel.launcher:main"
 
 [tool.setuptools]
-packages = ["sims4_mousectl"]
+packages = ["sims4_mousectl", "sims4_mousectl.panel"]
+
+[tool.setuptools.package-data]
+"sims4_mousectl.panel" = ["static/*"]
