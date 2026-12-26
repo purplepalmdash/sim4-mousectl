@@ -4,7 +4,7 @@
 
 The single source of truth for the version is `sims4_mousectl/__init__.py`
 (`__version__`); `pyproject.toml` and the release notes must match it.  The current
-version is **1.1.0**.
+version is **1.1.1**.
 
 ## Release assets
 
@@ -48,7 +48,7 @@ scripts/build-release.sh             # all three assets (requires clean tree)
 ### Install / remove
 
 ```sh
-sudo apt install ./sims4-mousectl_1.1.0_all.deb     # or: sudo dpkg -i ./...deb
+sudo apt install ./sims4-mousectl_1.1.1_all.deb     # or: sudo dpkg -i ./...deb
 ```
 
 After installation: `sims4-mousectl info`, `sims4-mouse-panel` (also in the desktop
@@ -57,18 +57,18 @@ app menu as “Sims 4 Mouse Panel”).  Remove with `sudo apt remove sims4-mouse
 ### Local package verification (no system install needed)
 
 ```sh
-dpkg-deb --info dist/sims4-mousectl_1.1.0_all.deb
-dpkg-deb --contents dist/sims4-mousectl_1.1.0_all.deb
+dpkg-deb --info dist/sims4-mousectl_1.1.1_all.deb
+dpkg-deb --contents dist/sims4-mousectl_1.1.1_all.deb
 rm -rf /tmp/debtest && mkdir -p /tmp/debtest
-dpkg-deb -x dist/sims4-mousectl_1.1.0_all.deb /tmp/debtest
+dpkg-deb -x dist/sims4-mousectl_1.1.1_all.deb /tmp/debtest
 SIMS4_MOUSECTL_LIB=/tmp/debtest/usr/lib/sims4-mousectl /tmp/debtest/usr/bin/sims4-mousectl --version
 SIMS4_MOUSECTL_LIB=/tmp/debtest/usr/lib/sims4-mousectl /tmp/debtest/usr/bin/sims4-mousectl --dry-run color red
 SIMS4_MOUSECTL_LIB=/tmp/debtest/usr/lib/sims4-mousectl /tmp/debtest/usr/bin/sims4-mouse-panel --help
 # verify md5sums inside the package against the extracted tree:
-dpkg-deb --ctrl-tarfile dist/sims4-mousectl_1.1.0_all.deb | tar -xO ./md5sums | (cd /tmp/debtest && md5sum -c - | tail -n 3)
+dpkg-deb --ctrl-tarfile dist/sims4-mousectl_1.1.1_all.deb | tar -xO ./md5sums | (cd /tmp/debtest && md5sum -c - | tail -n 3)
 ```
 
-Recorded result for 1.1.0: the `.deb` is about 68 KB, `dpkg-deb --info` reports architecture
+Recorded result for 1.1.1: the `.deb` is about 68 KB, `dpkg-deb --info` reports architecture
 `all`, the wrapper commands above work from the extracted tree, every entry in `md5sums`
 verifies OK, and the source tarball is about 440 KB (exact sizes and hashes are in the
 published `SHA256SUMS`).
@@ -97,14 +97,14 @@ git remote -v
 # gitee   git@gitee.com:dash1218/sim4-mousectl.git
 ```
 
-For a new release (example `1.1.0`):
+For a new release (example `1.1.1`):
 
 1. Update `__version__`, `pyproject.toml`, `CHANGELOG.md`, `RELEASE_NOTES.md`,
    `PROGRESS.md` and docs; run the regression checklist in `docs/TESTING.md`.
 2. Commit (`feat:` / `docs:` …), push `main` to **both** remotes:
    `git push origin main && git push gitee main`.
-3. Tag the release commit: `git tag -a v1.1.0 -m "sims4-mousectl 1.1.0"`, then push
-   `git push origin v1.1.0 && git push gitee v1.1.0`.
+3. Tag the release commit: `git tag -a v1.1.1 -m "sims4-mousectl 1.1.1"`, then push
+   `git push origin v1.1.1 && git push gitee v1.1.1`.
 4. GitHub Actions builds and publishes the GitHub Release with the `.deb`, source
    tarball and `SHA256SUMS`.  Verify at
    <https://github.com/purplepalmdash/sim4-mousectl/releases> and confirm the CI
@@ -113,7 +113,7 @@ For a new release (example `1.1.0`):
    downloads (attach the same files to a Gitee Release manually if desired — Gitee
    has no token configured in this repository's CI).
 6. Optionally build locally for a smoke check:
-   `git checkout v1.1.0 && scripts/build-release.sh` and compare `sha256sum` with
+   `git checkout v1.1.1 && scripts/build-release.sh` and compare `sha256sum` with
    the published `SHA256SUMS` (GitHub runner builds should be bit-identical for the
    `.deb` given the same dpkg-deb defaults; the source tarball from `git archive` is
    deterministic modulo gzip header).

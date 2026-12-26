@@ -93,11 +93,11 @@ Requirements: Linux with `hidraw` (any current distro) and Python ≥ 3.10 (stan
 
 ### Option 1: `.deb` package (release asset)
 
-Download `sims4-mousectl_1.1.0_all.deb` from
+Download `sims4-mousectl_1.1.1_all.deb` from
 [GitHub Releases](https://github.com/purplepalmdash/sim4-mousectl/releases), then:
 
 ```sh
-sudo apt install ./sims4-mousectl_1.1.0_all.deb
+sudo apt install ./sims4-mousectl_1.1.1_all.deb
 sims4-mouse-panel        # or: sims4-mousectl gui; the app menu also has “Sims 4 Mouse Panel”
 sims4-mousectl info
 ```

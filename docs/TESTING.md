@@ -1,7 +1,7 @@
 # Test documentation
 
 Test levels, what they cover, how to reproduce them and the results recorded on
-2026-12-26 (version 1.1.0, mouse firmware 1.50).
+2026-12-26 (version 1.1.1 — code identical to 1.1.0 except the install.sh desktop icon path fix and docs; mouse firmware 1.50).
 
 | Level | Location | Hardware needed | Result (2026-12-26) |
 | --- | --- | --- | --- |

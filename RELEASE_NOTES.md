@@ -1,8 +1,16 @@
-# sims4-mousectl v1.1.0
+# sims4-mousectl v1.1.1
 
 Linux control for the SteelSeries **“The Sims 4 Gaming Mouse”** (USB `1038:1386`) —
 now with a dedicated **graphical configuration panel** modelled on the SteelSeries
 Engine 3.2.6 “The Sims 4 Config” screen, plus a `.deb` package.
+
+## Changes since 1.1.0
+
+* `install.sh` now writes the desktop entry `Icon=` as the full `.svg` path (works on more
+  desktop environments for source installs).
+* Documentation refresh: `PROGRESS.md` with the v1.1.0 release log, hardware evidence and
+  backlog; docs asset names updated to 1.1.1.  All 1.1.0 highlights, tests and hardware
+  verification results apply unchanged.
 
 ## Highlights
 
@@ -26,7 +34,7 @@ Engine 3.2.6 “The Sims 4 Config” screen, plus a `.deb` package.
   helper launcher `bin/sims4-mouse-panel`.
 * **New protocol commands**: CPI preset (`03 00 LL`) and polling rate (`04 00 LL`),
   both mapped from the vendor descriptor / Engine UI.
-* **Packaging**: `dist/sims4-mousectl_1.1.0_all.deb` (installs both commands, udev
+* **Packaging**: `dist/sims4-mousectl_1.1.1_all.deb` (installs both commands, udev
   rule, desktop entry, icon, docs), reproducible source tarball and `SHA256SUMS`;
   the tag builds and publishes them automatically through GitHub Actions.
 * **Tests & docs**: 93 unit tests, 30-check Playwright UI smoke test
@@ -38,12 +46,12 @@ Engine 3.2.6 “The Sims 4 Config” screen, plus a `.deb` package.
 
 | File | Notes |
 | --- | --- |
-| `sims4-mousectl_1.1.0_all.deb` | Debian/Ubuntu package (`python3 >= 3.10`); installs `sims4-mousectl`, `sims4-mouse-panel`, udev rule, desktop entry |
-| `sims4-mousectl-1.1.0.tar.gz` | source archive of the tag |
+| `sims4-mousectl_1.1.1_all.deb` | Debian/Ubuntu package (`python3 >= 3.10`); installs `sims4-mousectl`, `sims4-mouse-panel`, udev rule, desktop entry |
+| `sims4-mousectl-1.1.1.tar.gz` | source archive of the tag |
 | `SHA256SUMS` | sha256 of both assets |
 
 ```sh
-sudo apt install ./sims4-mousectl_1.1.0_all.deb
+sudo apt install ./sims4-mousectl_1.1.1_all.deb
 sims4-mouse-panel          # or: sims4-mousectl gui
 sims4-mousectl info
 ```

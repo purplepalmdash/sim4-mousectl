@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.  The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.1] - 2026-12-26
+
+### Fixed
+
+* `install.sh`: the source-install desktop entry now references the icon with its full
+  `.svg` path, which is accepted by more desktop environments than an extension-less icon
+  path.
+
+### Changed
+
+* Documentation refresh: `PROGRESS.md` records the published v1.1.0 results, the release
+  log and the hardware verification evidence; `RELEASE.md`, `TESTING.md`,
+  `IMPLEMENTATION.md`, READMEs and release notes use the 1.1.1 asset names.
+
 ## [1.1.0] - 2026-12-26
 
 ### Added

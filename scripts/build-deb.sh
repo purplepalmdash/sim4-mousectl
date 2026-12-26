@@ -2,7 +2,7 @@
 # Build dist/sims4-mousectl_<version>_all.deb from the working tree.
 #
 # Usage: scripts/build-deb.sh            (VERSION defaults to sims4_mousectl.__version__)
-#        VERSION=1.1.0 scripts/build-deb.sh
+#        VERSION=1.1.1 scripts/build-deb.sh
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)

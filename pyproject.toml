@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sims4-mousectl"
-version = "1.1.0"
+version = "1.1.1"
 description = "Linux lighting, CPI and polling control (CLI + graphical panel) for the SteelSeries The Sims 4 Gaming Mouse (1038:1386)"
 readme = "README.md"
 requires-python = ">=3.10"

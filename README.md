@@ -83,10 +83,10 @@ LED —— 和 Windows 上 SteelSeries Engine 做“颜色渐变”的方式完�
 ### 方式一：`.deb` 包（Release 附件）
 
 从 [GitHub Releases](https://github.com/purplepalmdash/sim4-mousectl/releases) 下载
-`sims4-mousectl_1.1.0_all.deb` 后安装：
+`sims4-mousectl_1.1.1_all.deb` 后安装：
 
 ```sh
-sudo apt install ./sims4-mousectl_1.1.0_all.deb
+sudo apt install ./sims4-mousectl_1.1.1_all.deb
 sims4-mouse-panel        # 或 sims4-mousectl gui；应用菜单里也有 “Sims 4 Mouse Panel”
 sims4-mousectl info
 ```

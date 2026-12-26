@@ -1,4 +1,4 @@
-# Implementation notes (v1.1.0)
+# Implementation notes (v1.1.1)
 
 This document describes **what** was built for `sims4-mousectl` / `sims4-mouse-panel`
 and how it maps to the reference: SteelSeries Engine 3.2.6's “The Sims 4 Config”
@@ -12,7 +12,7 @@ The target device is the **SteelSeries “The Sims 4 Gaming Mouse”**, USB ID `
 polling rates).  The project gives Linux users two entry points:
 
 1. **`sims4-mousectl`** – dependency-free CLI + Python library (v1.0.0).
-2. **`sims4-mouse-panel`** – a dedicated graphical configuration panel (v1.1.0),
+2. **`sims4-mouse-panel`** – a dedicated graphical configuration panel (v1.1.0, current 1.1.1),
    opened by `sims4-mouse-panel` or `sims4-mousectl gui`, that mirrors the layout and
    behaviour of the Windows Engine 3.2.6 configuration screen.
 
@@ -255,6 +255,8 @@ down the controller (stopping the effect thread and closing the device).
 * **1.0.0** (2026-12-26) – CLI + library, udev rule, installer, protocol documentation,
   60 unit tests; published to GitHub and Gitee.
 * **1.0.1 / main fix** – CI smoke-test argument order and Python matrix (3.10–3.13).
+* **1.1.1** (2026-12-26) – patch: `install.sh` desktop entry now uses the full icon path
+  (`.svg`) for broader desktop compatibility; release log and docs updates.
 * **1.1.0** (2026-12-26) – graphical panel, CPI/polling commands and widgets,
   profile management, deb packaging, release workflow, 93 unit tests + 30-check UI
   smoke test, implementation/technical/testing/release docs, screenshots.
