@@ -151,7 +151,7 @@ echo "Installed $PANEL_LINK -> $SCRIPT_DIR/bin/$PANEL_NAME"
 if [ -f "$DESKTOP_SRC" ] && [ -f "$ICON_SRC" ]; then
     install_file 0644 "$ICON_SRC" "$ICON_DST"
     TMP_DESKTOP=$(mktemp)
-    sed -e "s|@LINK@|$PANEL_LINK|g" -e "s|@ICON@|${ICON_DST%.svg}|g" "$DESKTOP_SRC" > "$TMP_DESKTOP"
+    sed -e "s|@LINK@|$PANEL_LINK|g" -e "s|@ICON@|$ICON_DST|g" "$DESKTOP_SRC" > "$TMP_DESKTOP"
     install_file 0644 "$TMP_DESKTOP" "$DESKTOP_DST"
     rm -f "$TMP_DESKTOP"
     echo "Installed $DESKTOP_DST (app menu entry: \"Sims 4 Mouse Panel\")"
