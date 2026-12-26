@@ -45,8 +45,9 @@ Working progress log for the project (last updated: 2026-12-26, evening session)
    token, Host check, CSP, strict JSON), static UI (original SVG mouse TOP/LEFT views, hotspots,
    LED dialog with picker/history/brightness/5 Color Shift presets/Off, CPI dial, polling
    waveform+slider, profiles, bottom bar), launcher + `sims4-mousectl gui` + `bin/sims4-mouse-panel`.
-   Verified: 93 unit tests, 30-check Playwright UI smoke (4 consecutive passes), exploratory
-   Playwright flows, screenshot review at 1366×820 / 1280×800 / 1024×768.
+   Verified: 93 unit tests, 30-check Playwright UI smoke (8 consecutive passes after fixing an
+   optimistic-edit/action-response race with a monotonic `localRev` guard found during repeated
+   runs), exploratory Playwright flows, screenshot review at 1366×820 / 1280×800 / 1024×768.
 5. **Panel on real hardware** — real panel server connected (firmware 1.50) and applied steady
    green via the UI (state applied, device online); `usbmon` captures confirmed: Color Shift
    14 frames / 1.3 s at 100.0 ms spacing, steady blue `07 00 33 66 ff` + all-zero stop frame,

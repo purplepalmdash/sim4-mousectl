@@ -38,6 +38,10 @@ All notable changes to this project are documented here.  The format loosely fol
 
 * CI dry-run smoke step passed `--quiet` after the subcommand (argparse rejected it); argument
   order corrected.
+* Panel: responses to in-flight discrete actions (live preview/save/profile switches) could
+  overwrite a newer optimistic edit (e.g. a CPI click); `doAction()` now guards with a
+  monotonic `localRev` counter so newer local edits are preserved and synced.  Found by
+  repeated UI smoke runs, verified with 8 consecutive passing runs.
 
 ### Verified on hardware (1038:1386, firmware 1.50)
 

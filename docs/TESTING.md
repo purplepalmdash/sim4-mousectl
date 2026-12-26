@@ -56,10 +56,20 @@ opens the page in headless Chromium and checks both rendered UI and recorded fra
   non-active profile works; LEFT view toggle; CONFIGS collapses sidebar; no console
   errors.
 
-Recorded result: `UI SMOKE PASSED (30 checks)`; repeated 4 times consecutively, all
-passed.  Screenshots used in the READMEs were captured with the same page at
+Recorded result: `UI SMOKE PASSED (30 checks)`; **8 consecutive runs passed** after the
+race fix below.  Screenshots used in the READMEs were captured with the same page at
 1366×820 (`docs/images/panel-main.png`, `panel-led-dialog.png`,
 `panel-colorshift.png`).
+
+**Race found and fixed during repeated runs:** a response to a discrete action (for
+example toggling Live Preview) could arrive after a newer optimistic edit (a CPI click)
+and overwrite that local edit, leaving the server on the previous CPI.  8 repeated
+runs exposed it as an intermittent timeout at “live preview, save, revert” → “cpi 400”.
+`doAction()` in `app.js` now compares a monotonic `localRev` counter against the value
+captured before the request: when a newer local edit exists it adopts the fresh
+device/profile/live-preview fields but keeps the optimistic `state`, which the pending
+debounced sync sends to the server.  A labelled `wait_until` helper was added to the
+smoke test to make any future failure name its condition.
 
 ## 3. Real-hardware wire verification (`scripts/hw_verify.py`)
 
