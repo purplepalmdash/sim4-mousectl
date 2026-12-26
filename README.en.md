@@ -1,78 +1,142 @@
 # sims4-mousectl
 
-Linux lighting control for the **SteelSeries “The Sims 4 Gaming Mouse”** (USB `1038:1386`).
+Linux control for the **SteelSeries “The Sims 4 Gaming Mouse”** (USB `1038:1386`): RGB lighting,
+CPI and polling rate — through the dependency-free CLI `sims4-mousectl` and the graphical panel
+`sims4-mouse-panel`, modelled on the SteelSeries Engine 3.2.6 “The Sims 4 Config” screen.
+No Wine, no vendor software, no third-party Python packages.
 
-SteelSeries Engine and SteelSeries GG are Windows-only, so this mouse’s 16.8-million-colour LED
-sits unused on Linux. `sims4-mousectl` talks to the mouse’s HID interface directly over
-`/dev/hidraw*`: no Wine, no vendor software, no third-party Python packages.
-
-[![CI](https://github.com/purplepalmdash/sims4-mousectl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/purplepalmdash/sims4-mousectl/actions/workflows/ci.yml)
+[![CI](https://github.com/purplepalmdash/sim4-mousectl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/purplepalmdash/sim4-mousectl/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/purplepalmdash/sim4-mousectl)](https://github.com/purplepalmdash/sim4-mousectl/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 English | [简体中文](README.md)
 
-## What it can do
+![Sims 4 Mouse Panel](docs/images/panel-main.png)
+
+## Graphical panel: Sims 4 Mouse Panel
+
+`sims4-mouse-panel` (or `sims4-mousectl gui`) serves a local web panel on `127.0.0.1` and opens it in
+your browser.  It works offline (no external fonts/scripts) and follows the layout of the
+[SteelSeries Engine 3.2.6 Sims 4 mouse configuration page](https://techblog.steelseries.com/2014/07/28/new-in-3.2.6.html):
+
+* Left **CONFIGURATIONS** sidebar with profiles (`+ NEW` creates, click switches, ✕ deletes),
+  stored in `~/.config/sims4-mousectl/panel.json`;
+* **ACTIONS** list plus **B1–B5 / LED** hotspots on the mouse diagram, with `TOP | LEFT` views
+  (original SVG artwork, no vendor images);
+* Click the LED chip or the glowing wheel/Plumbob to open the **Lighting dialog**:
+  * saturation/value square + hue bar, R/G/B fields, hex field (`RRGGBB` / `RGB`), 9 recent colours;
+  * **Brightness**: Low / Medium / High (the firmware has no brightness command; the panel scales
+    RGB in software by 35 % / 65 % / 100 %);
+  * **Effect**: **Steady**, **Color Shift** (5 presets: Aurora, Ember, Ocean and Spectrum recreate
+    the gradients Engine 3 shipped for this mouse; Custom edits 2–6 colour stops, 3 in the UI) and
+    **Off**;
+* Right **SENSITIVITY 1 (CPI)** dial: 400 / 800 / 1200 / 1600 — click the ring, the arrows, or use
+  the keyboard arrows;
+* **POLLING RATE** square-wave graph + 3-stop slider: 125 / 250 / 500 Hz;
+* Bottom bar: **CONFIGS** (collapse sidebar), **LIVE PREVIEW ON/OFF**, **RECONNECT**, **REVERT**,
+  **SAVE**:
+  * with Live Preview on, edits reach the mouse immediately; switch it off to stage changes until
+    SAVE;
+  * **SAVE** applies the current state and writes the current colour to the mouse flash (`09 00`);
+  * **REVERT** returns to the last SAVEd snapshot;
+  * a disconnected mouse shows `Device offline` with RECONNECT.
+
+More screenshots: `docs/images/panel-led-dialog.png`, `docs/images/panel-colorshift.png`.
+
+Notes:
+
+* Color Shift and the CLI animations are **streamed by the host at 10 fps** (the same approach as
+  Engine 3 on Windows). When the panel process exits the LED keeps the last colour shown; nothing
+  keeps animating inside the mouse;
+* the colour picker is disabled while Color Shift or Off is selected;
+* button remapping and macros are a Windows-driver feature and are **not implemented** here (on
+  Linux use input-layer tools such as `input-remapper`); the ACTIONS list and B1–B5 hotspots are
+  layout parity only;
+* the panel listens on `127.0.0.1` only, uses a random per-run token (`X-Sims4-Token`), validates
+  the Host header and sends a CSP — other web pages cannot drive your mouse through localhost.
+
+```sh
+sims4-mouse-panel                 # open the panel (default browser; Ctrl-C stops it)
+sims4-mousectl gui                # same entry point
+sims4-mouse-panel --no-browser --port 8765 --dry-run   # no hardware, fixed port
+```
+
+## CLI quick reference
 
 | Lighting effect | Command |
 | --- | --- |
 | Steady colour (any 24-bit RGB) | `sims4-mousectl color '#19ff00'` |
-| Turn the LED off | `sims4-mousectl off` |
-| Windows-style “color shift” presets: `aurora`, `ember`, `ocean`, `spectrum` | `sims4-mousectl preset aurora` |
-| Cycle your own colours | `sims4-mousectl shift red,orange,yellow` |
-| Breathing / fade | `sims4-mousectl breathe cyan --period 2.5` |
-| Rainbow hue cycle | `sims4-mousectl rainbow --period 8` |
-| Save the current colour to the mouse flash | add `--save`, or `sims4-mousectl save` |
-| Show device and firmware version | `sims4-mousectl info` |
+| LED off | `sims4-mousectl off` |
+| Windows-style Color Shift presets: `aurora`, `ember`, `ocean`, `spectrum` | `sims4-mousectl preset aurora` |
+| Custom multi-colour cycle | `sims4-mousectl shift red,orange,yellow` |
+| Breathing | `sims4-mousectl breathe cyan --period 2.5` |
+| Rainbow cycle | `sims4-mousectl rainbow --period 8` |
+| Save current colour to mouse flash | add `--save`, or `sims4-mousectl save` |
+| Device + firmware version | `sims4-mousectl info` |
+| Open the graphical panel | `sims4-mousectl gui` / `sims4-mouse-panel` |
 
-The mouse firmware understands a steady colour only. Animations are therefore **host-driven**:
-the tool streams colour frames to the LED at 10 frames per second — exactly how SteelSeries Engine
-does “color shift” on Windows. Effects run in the foreground until Ctrl-C (or until `--repeat` /
-`--duration` is reached); when the process stops, the LED keeps the last colour it showed.
+The firmware only understands “set a steady colour”, so every animation is host-driven: colour
+frames are streamed at 10 fps exactly like SteelSeries Engine's color shift. Effects run in the
+foreground until Ctrl-C (or `--repeat` / `--duration`); the LED keeps the last colour shown.
 
 ## Supported hardware
 
-* SteelSeries “The Sims 4 Gaming Mouse” — USB ID `1038:1386` (tested firmware: `1.50`)
-* Interface 0 of the mouse: vendor HID, usage page `0xFFC0`
+* SteelSeries “The Sims 4 Gaming Mouse” — USB ID `1038:1386` (tested firmware `1.50`)
+* Interface 0: vendor HID, usage page `0xFFC0`
 
-Other SteelSeries mice use different command sets; see [rivalcfg](https://github.com/flozz/rivalcfg)
-for the Rival/Sensei/Aerox families. This tool never writes DPI, polling rate or button mappings.
+Other SteelSeries mice use different protocols (see [rivalcfg](https://github.com/flozz/rivalcfg));
+this tool targets `1038:1386` only and never changes button mappings.
 
 ## Install
 
-Requirements: Linux with `hidraw` (any current distro) and Python ≥ 3.9 (standard library only).
+Requirements: Linux with `hidraw` (any current distro) and Python ≥ 3.10 (standard library only).
+
+### Option 1: `.deb` package (release asset)
+
+Download `sims4-mousectl_1.1.0_all.deb` from
+[GitHub Releases](https://github.com/purplepalmdash/sim4-mousectl/releases), then:
 
 ```sh
-git clone https://github.com/purplepalmdash/sims4-mousectl.git
-cd sims4-mousectl
-sudo ./install.sh            # udev rule + symlink in /usr/local/bin (or ~/.local/bin)
+sudo apt install ./sims4-mousectl_1.1.0_all.deb
+sims4-mouse-panel        # or: sims4-mousectl gui; the app menu also has “Sims 4 Mouse Panel”
 sims4-mousectl info
 ```
 
-`install.sh` does two small things:
+The package installs `/usr/bin/sims4-mousectl`, `/usr/bin/sims4-mouse-panel`, the Python package
+under `/usr/lib/sims4-mousectl`, the udev rule `/usr/lib/udev/rules.d/60-sims4-mouse.rules`, the
+desktop entry and icon, and documentation.  Maintainer scripts refresh udev and the desktop
+database. Remove with `sudo apt remove sims4-mousectl`.
 
-1. installs `udev/60-sims4-mouse.rules` into `/etc/udev/rules.d/` (gives the logged-in user
-   access to the mouse’s hidraw node through `uaccess`), reloads udev, and
-2. symlinks `bin/sims4-mousectl` into `/usr/local/bin` (use `--prefix ~/.local` to avoid sudo
-   for the symlink; it falls back to `~/.local` automatically when `/usr/local` is not writable).
+### Option 2: source install (`install.sh`)
 
-Replug the mouse once if it was already connected. To uninstall: `sudo ./install.sh --uninstall`.
+```sh
+git clone https://github.com/purplepalmdash/sim4-mousectl.git
+cd sims4-mousectl
+sudo ./install.sh            # udev rule + both launchers + desktop entry/icon
+sims4-mousectl info
+```
 
-**No install wanted?** Everything runs straight from the checkout, either with the udev rule or
-with `sudo`:
+`install.sh` installs `udev/60-sims4-mouse.rules` into `/etc/udev/rules.d/` and reloads udev,
+symlinks `bin/sims4-mousectl` and `bin/sims4-mouse-panel` into `/usr/local/bin` (or `~/.local/bin`
+when `/usr/local` is not writable), and installs the desktop entry/icon under `$PREFIX/share`.
+Replug the mouse once if it was connected; uninstall with `sudo ./install.sh --uninstall`.
+
+**No install wanted?** Run straight from the checkout (with the udev rule or sudo):
 
 ```sh
 ./bin/sims4-mousectl --help
+./bin/sims4-mouse-panel --help
 sudo ./bin/sims4-mousectl color red
 ```
 
-Manual alternative to `install.sh`: copy `udev/60-sims4-mouse.rules` to `/etc/udev/rules.d/`,
-run `sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=hidraw`, and
-optionally symlink `bin/sims4-mousectl` anywhere on your `PATH`.
+Manual alternative: copy `udev/60-sims4-mouse.rules` to `/etc/udev/rules.d/`, run
+`sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=hidraw`, and symlink
+`bin/sims4-mousectl` / `bin/sims4-mouse-panel` into a directory on `PATH`.
 
-You need write access to the mouse's vendor hidraw node. If `sims4-mousectl` says
-`permission denied`, the udev rule is not active yet (replug / `install.sh`) or run it with `sudo`.
+You need write access to the mouse's vendor hidraw node. If the tool reports `permission denied`,
+the udev rule is not active yet (replug / `install.sh`) or run it with `sudo`.
 
-## Usage
+## CLI usage
 
 ```text
 sims4-mousectl [--device PATH] [--dry-run] [--quiet] COMMAND ...
@@ -80,27 +144,21 @@ sims4-mousectl [--device PATH] [--dry-run] [--quiet] COMMAND ...
 info                           device path + firmware version
 color COLOR [--save]           steady LED colour
 off [--save]                   LED off
-preset NAME [--period S]       aurora | ember | ocean | spectrum (color shift, 22 s/loop default)
-shift COLOR... [--period S]    cycle two or more colours (4 s/loop default)
+preset NAME [--period S]       aurora | ember | ocean | spectrum (22 s per loop default)
+shift COLOR... [--period S]    cycle two or more colours (4 s per loop default)
 breathe COLOR [--period S]     fade in/out (2.4 s/cycle default)
 rainbow [--period S]           hue cycle (8 s/cycle default)
 save                           store current lighting settings in mouse flash
 list                           show presets, named colours and effects
+gui [--port N] [--no-browser]  open the graphical panel
 ```
 
-Colours can be `#RRGGBB`, `RRGGBB`, `#RGB`, `rgb(r,g,b)` or a name from `sims4-mousectl list`
+Colours: `#RRGGBB`, `RRGGBB`, `#RGB`, `rgb(r,g,b)` or names from `sims4-mousectl list`
 (`red`, `green`, `blue`, `white`, `orange`, `cyan`, `magenta`, `sims`, `warm-white`, …).
 
-All effects accept:
-
-* `--repeat N` — play N full loops, then stop (default `0` = run until Ctrl-C)
-* `--duration SECONDS` — stop after this many seconds (the shorter limit wins)
-* `--dry-run` — print the 33-byte HID frames instead of sending them (no device needed; an
-  infinite effect simulates one loop and exits)
-* `-d PATH` — use a specific `/dev/hidrawN` instead of auto-detecting the mouse
-* `-q` — suppress messages
-
-Examples:
+All effects accept `--repeat N` (default 0 = run until Ctrl-C), `--duration SECONDS` (the shorter
+limit wins), `--dry-run` (print the 33-byte HID frames instead of sending; without a device an
+infinite effect simulates one loop and exits), `-d PATH` and `-q`.
 
 ```sh
 sims4-mousectl color '#19ff00'           # The Sims plumbob green, steady
@@ -113,12 +171,7 @@ sims4-mousectl off
 sims4-mousectl info
 ```
 
-If you exit an effect with Ctrl-C the LED keeps the last colour shown, so follow it with
-`sims4-mousectl color …` or `off` if you want something else.
-
-### Dry run
-
-`--dry-run` prints every HID frame that would be sent, e.g.
+`--dry-run color red` prints the frames that would be sent:
 
 ```console
 $ sims4-mousectl --dry-run color red
@@ -129,54 +182,87 @@ LED set to #ff0000
 
 ## How it works
 
-* Interface 0 of the mouse is a vendor HID interface. Configuration commands are 32-byte HID
-  output reports; on Linux they are written to the hidraw node as report ID `0x00` + 32 bytes.
-* `[00 07 00 RR GG BB …]` sets the LED colour. `[00 …]` (all zeros) ends colour streaming and
-  commits a steady colour. `[00 09 00 …]` saves to flash, `[00 10 00 …]` reads the firmware version.
-* SteelSeries Engine streams colour-shift frames every 100 ms; the built-in presets here follow
-  the gradient presets shipped with Engine 3 for this mouse (`aurora`, `ember`, `ocean`, `spectrum`).
+* Interface 0 is a vendor HID interface. Commands are 32-byte HID output reports; on Linux a
+  leading report ID (`0x00`) is prepended, so the buffer written to hidraw is 33 bytes.
+* `07 00 RR GG BB` sets the LED colour; an all-zero 33-byte frame ends streamed colours and commits
+  a steady colour; `09 00` saves to flash; `10 00` queries the firmware (`50 01` → `1.50`);
+  `03 00 LL` selects CPI; `04 00 LL` selects polling rate (mapped from the vendor descriptor /
+  Engine UI).
+* SteelSeries Engine streams color-shift frames every 100 ms; the built-in presets recreate the
+  gradients Engine 3 shipped for this mouse (`aurora`, `ember`, `ocean`, `spectrum`).
+* Panel backend: `panel.state` (validation) → `panel.controller` (state machine, HID I/O, 10 Hz
+  effect thread, profiles) → `panel.server` (loopback HTTP with token/Host/CSP); the frontend is
+  plain HTML/CSS/JS with original inline SVG artwork.
 
-The full frame layout, command table and reverse-engineering notes are in
-[docs/protocol.md](docs/protocol.md).
+Protocol details and reverse-engineering notes: [docs/protocol.md](docs/protocol.md). Architecture
+and internals: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and
+[docs/TECHNICAL.md](docs/TECHNICAL.md).
+
+## Verification and tests
+
+* **93 unit tests** (no hardware, no browser): protocol frames, colour maths, effect timing,
+  device discovery, CLI, panel state machine/HTTP/security, launcher/config paths; CI runs on
+  Python 3.10–3.13.
+* **30-check headless UI smoke test** (`scripts/ui_smoke.py`, Playwright Chromium): picker/hex/
+  custom stops/preset switching, Off frames, CPI dial & arrow keys, polling slider, live preview
+  staging/re-apply, SAVE/REVERT, profile new/switch/delete, view toggle, no console errors.
+* **11-check real-hardware wire test** (`scripts/hw_verify.py`, usbmon): 14-frame Color Shift stream
+  at 100.0 ms spacing with `07 00` frames, steady frame + all-zero stop frame, SAVE frame `09 00`,
+  firmware 1.50.
+* Owner-confirmed visual checks: steady colours and a 27 s demo (rainbow → breathe → spectrum →
+  aurora → shift → red); `--save` green survived a replug (red was saved back afterwards).
+* Polling 125 Hz measured at 124.4 Hz; the 250/500 Hz settings and CPI levels follow the vendor
+  descriptor / Engine UI mapping — independent measurements are future work (see
+  [docs/TESTING.md](docs/TESTING.md)).
 
 ## Notes and limitations
 
-* The mouse has a single RGB LED zone; `preset`, `shift`, `breathe` and `rainbow` only look as
-  smooth as 10 Hz allows (the engine uses the same 10 Hz step).
-* The firmware has no brightness command; `--min-brightness` / `--max-brightness` only scale the
-  colour values sent by `breathe`.
-* Colours set with `color`/`off` without `--save` are volatile; use `--save` or `sims4-mousectl save`
-  to write them to flash (the mouse reports no readback for lighting, so the tool cannot show the
-  stored colour).
-* Only the lighting commands were needed here. Other commands found in the vendor descriptor
-  (DPI, polling rate, reset, button mapping) are documented in `docs/protocol.md` but intentionally
-  not exposed.
+* One RGB LED zone; animations are limited to the 10 Hz host stream (Engine uses the same rate)
+  and only run while the panel/CLI process is alive.
+* No hardware brightness: the panel's Brightness and the CLI's `--min-brightness` /
+  `--max-brightness` scale RGB in software.
+* Colours set without `--save` are volatile; use `--save` or `sims4-mousectl save` to persist to
+  flash. The mouse has no lighting readback, so the panel tracks the SAVEd snapshot locally.
+* Button remapping/macros are not implemented; the mouse's button mapping is never modified.
+* CPI/polling commands are descriptor-derived; feedback from other 1038:1386 owners is welcome.
 
-## Development
+## Development and building
 
 ```sh
-python3 -m unittest discover -s tests -v     # no hardware required
-./bin/sims4-mousectl --dry-run list
+python3 -m unittest discover -s tests -v      # 93 unit tests, no hardware
+python3 scripts/ui_smoke.py                   # 30 UI checks (optional playwright + chromium)
+sudo python3 scripts/hw_verify.py             # 11 wire checks with the mouse + usbmon
+scripts/build-deb.sh                          # dist/sims4-mousectl_<ver>_all.deb
+scripts/build-release.sh                      # .deb + source tarball + SHA256SUMS (clean tree required)
 ```
 
-The test suite covers packet construction, colour maths, effects/timing, CLI behaviour and
-device discovery (against a fake sysfs tree).
+Documentation index:
+
+* [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) — implementation notes (reference mapping, modules, UI structure, decisions)
+* [docs/TECHNICAL.md](docs/TECHNICAL.md) — technical reference (protocol, frames, threading, HTTP security, packaging)
+* [docs/TESTING.md](docs/TESTING.md) — test documentation (unit/UI/hardware results and how to reproduce)
+* [docs/RELEASE.md](docs/RELEASE.md) — release and packaging guide (deb layout, release workflow, dual remotes)
+* [docs/protocol.md](docs/protocol.md) — protocol reverse-engineering notes and evidence
+* [PROGRESS.md](PROGRESS.md) — progress log (milestones, evidence, backlog)
+* [CHANGELOG.md](CHANGELOG.md) / [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
-| `permission denied opening /dev/hidrawN` | install the udev rule (`sudo ./install.sh`), replug the mouse, or run with `sudo` |
+| `permission denied opening /dev/hidrawN` | install the udev rule (`sudo ./install.sh` or the .deb), replug the mouse, or run with `sudo` |
 | `no hidraw node found for 1038:1386` | check `lsusb`; the mouse is not plugged in, or hidraw is unavailable |
-| LED does not change | make sure no other process (e.g. a Windows VM) is driving the mouse; try `sims4-mousectl color red`, then `info` |
-| Animation stutters | use a longer `--period`; `--interval` of breathe/rainbow can be lowered down to 0.011 s |
-| Wrong `/dev/hidrawN` chosen | pass `-d /dev/hidrawN` explicitly |
+| Panel does not open / no browser window | open the `panel: http://127.0.0.1:<port>/` URL printed in the terminal; `--no-browser` never opens one; pick a free port (`--port 0` is automatic) |
+| Panel says `Device offline` | plug the mouse in and press `RECONNECT`; check `sims4-mousectl info` and permissions |
+| LED does not change | make sure nothing else (a Windows VM, another panel instance) is driving the mouse; try `sims4-mousectl color red` then `info` |
+| Animation stutters | use a longer `--period`; `breathe`/`rainbow` `--interval` can go down to 0.011 s |
+| Wrong `/dev/hidrawN` chosen | pass `-d /dev/hidrawN` to the CLI; the panel auto-detects the vendor interface (usage page `0xFFC0`) |
 
 ## Disclaimer
 
-This is an unofficial community project, not affiliated with or endorsed by SteelSeries or EA.
-“SteelSeries” and “The Sims 4” are trademarks of their respective owners. No vendor binaries or
-firmware files are included or redistributed.
+Unofficial community project, not affiliated with or endorsed by SteelSeries or EA. “SteelSeries”
+and “The Sims 4” are trademarks of their respective owners. No vendor binaries, firmware or UI
+assets are included; the mouse illustration and icon are original SVG drawings.
 
 ## License
 
