@@ -71,6 +71,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("gui", help="open the graphical configuration panel in your browser")
     p.add_argument("--port", type=int, default=0, help="localhost port (default: pick a free port)")
     p.add_argument("--no-browser", action="store_true", help="do not open a browser automatically")
+    p.add_argument("--tray", action="store_true",
+                   help="run as a resident system-tray icon instead of only a browser panel")
+    p.add_argument("--open", action="store_true", help="with --tray: open the panel in the browser on startup")
     p.set_defaults(func=cmd_gui)
 
     p = sub.add_parser("color", help="set a steady LED color")
@@ -189,6 +192,10 @@ def cmd_gui(args: argparse.Namespace) -> int:
         argv.append("--dry-run")
     if args.no_browser:
         argv.append("--no-browser")
+    if args.tray:
+        argv.append("--tray")
+    if args.open:
+        argv.append("--open")
     if args.port:
         argv += ["--port", str(args.port)]
     return panel_main(argv)

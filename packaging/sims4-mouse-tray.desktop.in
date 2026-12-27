@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Sims 4 Mouse Tray
+Name[zh_CN]=模拟人生4 鼠标托盘
+Comment=Resident tray icon for the Sims 4 Mouse Panel (open panel, quick lighting, start on login)
+Comment[zh_CN]=《模拟人生4》鼠标控制面板的常驻托盘图标（仅托盘，不自动弹浏览器）
+Exec=@TRAY@
+Icon=@ICON@
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=sims4;sims 4;mouse;steelseries;rgb;tray;indicator;
+StartupNotify=false

@@ -2,6 +2,8 @@ import copy
 import http.client
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -309,15 +311,133 @@ class LauncherTests(unittest.TestCase):
 
     def test_cli_gui_subcommand_parses(self):
         from sims4_mousectl import cli
-        args = cli.build_parser().parse_args(["gui", "--no-browser", "--port", "8123"])
+        args = cli.build_parser().parse_args(["gui", "--no-browser", "--port", "8123"],
+                                             )
         self.assertIs(args.func, cli.cmd_gui)
         self.assertTrue(args.no_browser)
         self.assertEqual(args.port, 8123)
+        tray_args = cli.build_parser().parse_args(["gui", "--tray", "--open"])
+        self.assertTrue(tray_args.tray)
+        self.assertTrue(tray_args.open)
+
+    def test_tray_parser_defaults(self):
+        from sims4_mousectl.panel.launcher import build_parser
+        panel = build_parser().parse_args([])
+        self.assertFalse(panel.tray)
+        self.assertFalse(panel.open)
+        tray = build_parser(prog="sims4-mouse-tray", tray_default=True).parse_args([])
+        self.assertTrue(tray.tray)
+        self.assertFalse(tray.open)
+        tray_open = build_parser(prog="sims4-mouse-tray", tray_default=True).parse_args(["--open", "--dry-run"])
+        self.assertTrue(tray_open.open)
+        self.assertTrue(tray_open.dry_run)
+
+    def test_cli_gui_passes_tray_flags(self):
+        from sims4_mousectl import cli
+        captured = {}
+        def fake_panel_main(argv):
+            captured["argv"] = list(argv)
+            return 0
+        import sims4_mousectl.panel.launcher as launcher_mod
+        original = launcher_mod.main
+        launcher_mod.main = fake_panel_main
+        try:
+            args = cli.build_parser().parse_args(["gui", "--tray", "--open", "--port", "9001"])
+            self.assertEqual(cli.cmd_gui(args), 0)
+        finally:
+            launcher_mod.main = original
+        self.assertEqual(captured["argv"], ["--tray", "--open", "--port", "9001"])
 
     def test_default_config_path_uses_xdg(self):
         from sims4_mousectl.panel.controller import default_config_path
         with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": "/tmp/xdg-test"}):
             self.assertEqual(default_config_path(), Path("/tmp/xdg-test/sims4-mousectl/panel.json"))
+
+
+class TrayHelperTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = mock.patch.dict(os.environ, {
+            "XDG_CONFIG_HOME": str(Path(self.tmp.name) / "cfg"),
+            "XDG_RUNTIME_DIR": str(Path(self.tmp.name) / "run"),
+        })
+        self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def test_autostart_entry_roundtrip(self):
+        from sims4_mousectl.panel import tray
+        path = tray.autostart_path()
+        self.assertFalse(tray.autostart_enabled())
+        tray.enable_autostart()
+        self.assertTrue(tray.autostart_enabled())
+        self.assertTrue(path.is_file())
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("[Desktop Entry]", text)
+        self.assertIn("Name=Sims 4 Mouse Tray", text)
+        self.assertIn("X-GNOME-Autostart-enabled=true", text)
+        exec_line = next(line for line in text.splitlines() if line.startswith("Exec="))
+        self.assertIn("sims4-mouse-tray", exec_line)
+        self.assertIn("Icon=sims4-mouse-panel", text)
+        tray.disable_autostart()
+        self.assertFalse(tray.autostart_enabled())
+        tray.disable_autostart()  # idempotent
+        self.assertFalse(path.exists())
+
+    def test_runtime_file_and_live_tray_url(self):
+        from sims4_mousectl.panel import tray
+        import socket
+        server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        server.bind(("127.0.0.1", 0))
+        server.listen(1)
+        port = server.getsockname()[1]
+        url = f"http://127.0.0.1:{port}/"
+        try:
+            tray.write_runtime(url, os.getpid())
+            self.assertTrue(tray.runtime_path().is_file())
+            self.assertEqual(tray.live_tray_url(), url)
+            self.assertFalse(tray.clear_runtime(pid=os.getpid() + 1))  # not ours -> kept
+            self.assertTrue(tray.runtime_path().is_file())
+            tray.clear_runtime(pid=os.getpid())
+            self.assertFalse(tray.runtime_path().is_file())
+            self.assertIsNone(tray.live_tray_url())
+            # a dead pid is ignored even if a stale runtime file remains
+            proc = subprocess.Popen([sys.executable, "-c", "pass"])
+            proc.wait(timeout=10)
+            tray.write_runtime(url, proc.pid)
+            self.assertIsNone(tray.live_tray_url())
+            # a live pid with an unreachable port is ignored too
+            tray.write_runtime("http://127.0.0.1:1/", os.getpid())
+            self.assertIsNone(tray.live_tray_url())
+            tray.clear_runtime(pid=os.getpid())
+        finally:
+            server.close()
+
+    def test_read_runtime_handles_garbage(self):
+        from sims4_mousectl.panel import tray
+        path = tray.runtime_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{not json", encoding="utf-8")
+        self.assertIsNone(tray.read_runtime())
+        self.assertIsNone(tray.live_tray_url())
+        path.write_text("[]", encoding="utf-8")
+        self.assertIsNone(tray.read_runtime())
+
+    def test_quick_actions_cover_key_states(self):
+        from sims4_mousectl.panel import tray
+        labels = dict(tray.QUICK_ACTIONS)
+        self.assertEqual(labels["LED Off"], {"effect": "off"})
+        self.assertEqual(labels["Color Shift: Spectrum"], {"effect": "colorshift", "preset": "spectrum"})
+        self.assertEqual(labels["Steady Red"]["color"], [255, 0, 0])
+        self.assertIn("Color Shift: Aurora", labels)
+
+    def test_icon_dir_contains_icon(self):
+        from sims4_mousectl.panel import tray
+        icon_dir = tray.find_icon_dir()
+        self.assertIsNotNone(icon_dir)
+        self.assertTrue((icon_dir / "sims4-mouse-panel.svg").is_file())
 
 
 class ServerTests(unittest.TestCase):

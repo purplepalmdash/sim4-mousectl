@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Launcher for the resident tray icon that runs straight from a checkout."""
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.realpath(__file__))
+_REPO = os.path.dirname(_HERE)
+if _REPO not in sys.path:
+    sys.path.insert(0, _REPO)
+
+from sims4_mousectl.panel.launcher import main_tray  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main_tray())

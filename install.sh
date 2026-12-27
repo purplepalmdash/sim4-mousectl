@@ -1,8 +1,8 @@
 #!/bin/sh
-# Install / uninstall sims4-mousectl and the graphical sims4-mouse-panel:
+# Install / uninstall sims4-mousectl, the graphical panel and the tray icon:
 #   * udev rule so the mouse's hidraw interface is usable without root
-#   * symlinks for sims4-mousectl and sims4-mouse-panel in /usr/local/bin (or ~/.local/bin)
-#   * desktop entry + icon for the panel
+#   * symlinks for sims4-mousectl, sims4-mouse-panel and sims4-mouse-tray in /usr/local/bin (or ~/.local/bin)
+#   * desktop entries ("Sims 4 Mouse Panel" + "Sims 4 Mouse Tray") and icon
 #
 # Usage: ./install.sh [--uninstall] [--prefix DIR]
 set -eu
@@ -13,15 +13,17 @@ RULE_SRC="$SCRIPT_DIR/udev/$RULE_NAME"
 RULE_DST="/etc/udev/rules.d/$RULE_NAME"
 CLI_NAME="sims4-mousectl"
 PANEL_NAME="sims4-mouse-panel"
+TRAY_NAME="sims4-mouse-tray"
 UNINSTALL=0
 PREFIX=""
 
 usage() {
     cat <<'EOF'
-Install / uninstall sims4-mousectl and sims4-mouse-panel:
+Install / uninstall sims4-mousectl, sims4-mouse-panel and the tray icon:
   * udev rule so the mouse's hidraw interface is usable without root
   * symlinks in /usr/local/bin (or ~/.local/bin)
-  * desktop entry + icon for the graphical panel
+  * desktop entries ("Sims 4 Mouse Panel" / "Sims 4 Mouse Tray") and icon
+  * optional tray autostart is toggled inside the tray menu ("Start on Login")
 
 Usage: ./install.sh [--uninstall] [--prefix DIR]
 EOF
@@ -52,11 +54,14 @@ APPS_DIR="$SHARE_DIR/applications"
 ICONS_DIR="$SHARE_DIR/icons/hicolor/scalable/apps"
 CLI_LINK="$BIN_DIR/$CLI_NAME"
 PANEL_LINK="$BIN_DIR/$PANEL_NAME"
-DESKTOP_DST="$APPS_DIR/$PANEL_NAME.desktop"
+TRAY_LINK="$BIN_DIR/$TRAY_NAME"
+PANEL_DESKTOP="$APPS_DIR/$PANEL_NAME.desktop"
+TRAY_DESKTOP="$APPS_DIR/$TRAY_NAME.desktop"
 ICON_NAME="$PANEL_NAME.svg"
 ICON_SRC="$SCRIPT_DIR/packaging/$ICON_NAME"
 ICON_DST="$ICONS_DIR/$ICON_NAME"
-DESKTOP_SRC="$SCRIPT_DIR/packaging/$PANEL_NAME.desktop.in"
+PANEL_DESKTOP_SRC="$SCRIPT_DIR/packaging/$PANEL_NAME.desktop.in"
+TRAY_DESKTOP_SRC="$SCRIPT_DIR/packaging/$TRAY_NAME.desktop.in"
 
 as_root() {
     if [ "$(id -u)" -eq 0 ]; then
@@ -101,7 +106,9 @@ remove_file() {
 if [ "$UNINSTALL" -eq 1 ]; then
     remove_file "$CLI_LINK"
     remove_file "$PANEL_LINK"
-    remove_file "$DESKTOP_DST"
+    remove_file "$TRAY_LINK"
+    remove_file "$PANEL_DESKTOP"
+    remove_file "$TRAY_DESKTOP"
     remove_file "$ICON_DST"
     if [ -e "$RULE_DST" ]; then
         remove_file "$RULE_DST"
@@ -111,7 +118,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
     if command -v update-desktop-database >/dev/null 2>&1 && [ -d "$APPS_DIR" ]; then
         update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
     fi
-    echo "Uninstalled."
+    echo "Uninstalled. (The tray autostart entry, if enabled, is in ~/.config/autostart/sims4-mouse-tray.desktop.)"
     exit 0
 fi
 
@@ -135,29 +142,41 @@ else
 fi
 
 # 2. launchers
-chmod +x "$SCRIPT_DIR/bin/$CLI_NAME" "$SCRIPT_DIR/bin/$PANEL_NAME"
+chmod +x "$SCRIPT_DIR/bin/$CLI_NAME" "$SCRIPT_DIR/bin/$PANEL_NAME" "$SCRIPT_DIR/bin/$TRAY_NAME"
 ensure_dir "$BIN_DIR"
 if is_root_writable "$CLI_LINK"; then
     ln -sfn "$SCRIPT_DIR/bin/$CLI_NAME" "$CLI_LINK"
     ln -sfn "$SCRIPT_DIR/bin/$PANEL_NAME" "$PANEL_LINK"
+    ln -sfn "$SCRIPT_DIR/bin/$TRAY_NAME" "$TRAY_LINK"
 else
     as_root ln -sfn "$SCRIPT_DIR/bin/$CLI_NAME" "$CLI_LINK"
     as_root ln -sfn "$SCRIPT_DIR/bin/$PANEL_NAME" "$PANEL_LINK"
+    as_root ln -sfn "$SCRIPT_DIR/bin/$TRAY_NAME" "$TRAY_LINK"
 fi
 echo "Installed $CLI_LINK -> $SCRIPT_DIR/bin/$CLI_NAME"
 echo "Installed $PANEL_LINK -> $SCRIPT_DIR/bin/$PANEL_NAME"
+echo "Installed $TRAY_LINK -> $SCRIPT_DIR/bin/$TRAY_NAME"
 
-# 3. desktop entry + icon for the panel
-if [ -f "$DESKTOP_SRC" ] && [ -f "$ICON_SRC" ]; then
+# 3. desktop entries + icon
+if [ -f "$ICON_SRC" ]; then
     install_file 0644 "$ICON_SRC" "$ICON_DST"
+fi
+if [ -f "$PANEL_DESKTOP_SRC" ]; then
     TMP_DESKTOP=$(mktemp)
-    sed -e "s|@LINK@|$PANEL_LINK|g" -e "s|@ICON@|$ICON_DST|g" "$DESKTOP_SRC" > "$TMP_DESKTOP"
-    install_file 0644 "$TMP_DESKTOP" "$DESKTOP_DST"
+    sed -e "s|@TRAY@|$TRAY_LINK|g" -e "s|@LINK@|$PANEL_LINK|g" -e "s|@ICON@|$ICON_DST|g" "$PANEL_DESKTOP_SRC" > "$TMP_DESKTOP"
+    install_file 0644 "$TMP_DESKTOP" "$PANEL_DESKTOP"
     rm -f "$TMP_DESKTOP"
-    echo "Installed $DESKTOP_DST (app menu entry: \"Sims 4 Mouse Panel\")"
-    if command -v update-desktop-database >/dev/null 2>&1; then
-        update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
-    fi
+    echo "Installed $PANEL_DESKTOP"
+fi
+if [ -f "$TRAY_DESKTOP_SRC" ]; then
+    TMP_DESKTOP=$(mktemp)
+    sed -e "s|@TRAY@|$TRAY_LINK|g" -e "s|@LINK@|$TRAY_LINK|g" -e "s|@ICON@|$ICON_DST|g" "$TRAY_DESKTOP_SRC" > "$TMP_DESKTOP"
+    install_file 0644 "$TMP_DESKTOP" "$TRAY_DESKTOP"
+    rm -f "$TMP_DESKTOP"
+    echo "Installed $TRAY_DESKTOP"
+fi
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
 fi
 
 case ":$PATH:" in
@@ -166,6 +185,9 @@ case ":$PATH:" in
 esac
 
 echo
-echo "Done. Try:  $CLI_NAME info"
-echo "            $CLI_NAME color '#19ff00'"
-echo "            $PANEL_NAME            # graphical panel (also: $CLI_NAME gui)"
+echo "Done."
+echo "  App menu:  \"Sims 4 Mouse Panel\"  (opens the panel + keeps a tray icon)"
+echo "             \"Sims 4 Mouse Tray\"   (resident tray icon only; quit from its menu)"
+echo "  CLI:       $CLI_NAME info  |  $PANEL_NAME  |  $TRAY_NAME"
+echo "  Tray menu: Open Control Panel · Quick Lighting · Start on Login · Quit"
+echo "  Tray needs python3-gi + gir1.2-ayatanaappindicator3-0.1 (already present on Ubuntu GNOME)."

@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Deb-installed launcher for the resident sims4-mouse-tray icon."""
+import os
+import sys
+
+_LIB = os.environ.get("SIMS4_MOUSECTL_LIB", "/usr/lib/sims4-mousectl")
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+
+from sims4_mousectl.panel.launcher import main_tray  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main_tray())
