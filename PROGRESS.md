@@ -6,7 +6,7 @@ Working progress log for the project (last updated: 2026-12-27).
 * Repositories (dual remote):
   * GitHub `git@github.com:purplepalmdash/sim4-mousectl.git` (`origin`)
   * Gitee `git@gitee.com:dash1218/sim4-mousectl.git` (`gitee`)
-* Latest release: **v1.2.0**; v1.3.0 (i18n) is being released — see “Release log”
+* Latest release: **v1.3.0** (v1.0.0, v1.1.0, v1.1.1, v1.2.0 and v1.3.0 are all published to both remotes)
 
 ## Status board
 
@@ -28,7 +28,7 @@ Working progress log for the project (last updated: 2026-12-27).
 | v1.2.0: resident tray icon (`sims4-mouse-tray`, GTK3/Ayatana AppIndicator), two application-menu entries, Quick Lighting, Start on Login, single-instance reuse | ✅ implemented & tested (100 unit tests, real GNOME desktop tray session) | `panel/tray.py`, `packaging/sims4-mouse-*.desktop.in`, `docs/TESTING.md` §5.1 |
 | v1.2.0 release: commit + tag + push to GitHub & Gitee + CI/Release verification | ✅ done — release published, CI/Release workflows green | see “Release log” |
 | v1.3.0: i18n — English / 简体中文 / 繁體中文 / 日本語 for web panel + tray, auto-detect, switcher, `?lang=`/`--lang`, localized desktop/autostart entries, shared locale JSON files | ✅ implemented & tested (104 unit tests, 42-check UI smoke, desktop-session checks) | `panel/static/locale-*.json`, `app.js`, `tray.py`, `docs/TESTING.md` |
-| v1.3.0 release: commit + tag + push + CI/Release verification | 🔄 in progress at time of writing | see “Release log” |
+| v1.3.0 release: commit + tag + push + CI/Release verification | ✅ done — release published, CI/Release workflows green | see “Release log” |
 | Restore mouse to steady red + flash saved | ✅ done after every hardware test | `scripts/hw_verify.py` leaves red saved |
 
 ## Timeline (2026-12-26)
@@ -169,12 +169,31 @@ Working progress log for the project (last updated: 2026-12-27).
     the URL of the owner's already-running tray (pid 27113) was restored.  The owner's running tray still shows
     the pre-update English menu until restarted; the web panel it serves already uses the new i18n assets.
 
-### v1.3.0 — 2026-12-27 (releasing)
+### v1.3.0 — 2026-12-27 (published, latest)
 
 * Contents: i18n for web panel + tray (English / 简体中文 / 繁體中文 / 日本語), language switcher,
   `?lang=`/`--lang`, localized desktop/autostart entries, shared locale JSON, completeness tests,
   runtime-file `advertise` fix; see `CHANGELOG.md` / `RELEASE_NOTES.md`.
-* Release commit/tag/push and CI/Release results: filled in right below after the push.
+* Release commit **`5f43e55`**, annotated tag **`v1.3.0`**; `main` and tag pushed to both remotes
+  (`origin` GitHub + `gitee`).
+* GitHub Actions for `5f43e55`: CI #13 (main) and CI #14 (tag `v1.3.0`) **success**;
+  Release #4 **success**.
+* GitHub Release <https://github.com/purplepalmdash/sim4-mousectl/releases/tag/v1.3.0> assets:
+  * `sims4-mousectl_1.3.0_all.deb` — ≈ 90 KB,
+    sha256 `6c70132e4a7f6190e1a8d153c82640cbb0a55e8bf6e5d03a6f9aca1f065e9356`
+  * `sims4-mousectl-1.3.0.tar.gz` — 462 KB,
+    sha256 `b738c8c52a6968c69a3b5256434a00130487f86657296842e10395970cba45c2`
+    (matches the local `dist/` build)
+  * `SHA256SUMS` — sha256 `24be3c12e908f670229015a9a1e10bb7b6d8d45f41b53a618af758f9be4c1069`
+* Local `dist/` build of `5f43e55`: deb 92,188 bytes sha256 `ca99d0d3…96fa`, source tarball
+  473,538 bytes sha256 `b738c8c5…45c2` (use the GitHub-hosted `SHA256SUMS` for downloads).
+* Gitee mirrors `main` = `5f43e55` and tag `v1.3.0`; local `install.sh` rerun (desktop entries now
+  carry `zh_CN`/`zh_TW`/`ja` names, tray launcher and symlinks refreshed).  Device left steady red
+  + saved (`hw_verify.py` 11/11 passed before tagging; tray/panel tests used dry-run or the same
+  red state).
+* Note: the tray launched by the owner earlier (pid 27113, v1.2.0 code) was left running untouched;
+  its web panel already serves the new i18n assets, its tray menu switches to the localized labels
+  after restarting the tray.  Its runtime URL entry was restored (`pid 27113 → :40321`).
 
 ## Verified on hardware (summary)
 
