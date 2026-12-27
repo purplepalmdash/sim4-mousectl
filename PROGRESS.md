@@ -6,7 +6,7 @@ Working progress log for the project (last updated: 2026-12-27).
 * Repositories (dual remote):
   * GitHub `git@github.com:purplepalmdash/sim4-mousectl.git` (`origin`)
   * Gitee `git@gitee.com:dash1218/sim4-mousectl.git` (`gitee`)
-* Latest release: **v1.3.0**; v1.4.0 (9-language README translations) is being released — see “Release log”
+* Latest release: **v1.4.0** (v1.0.0, v1.1.0, v1.1.1, v1.2.0, v1.3.0 and v1.4.0 are all published to both remotes)
 
 ## Status board
 
@@ -30,7 +30,7 @@ Working progress log for the project (last updated: 2026-12-27).
 | v1.3.0: i18n — English / 简体中文 / 繁體中文 / 日本語 for web panel + tray, auto-detect, switcher, `?lang=`/`--lang`, localized desktop/autostart entries, shared locale JSON files | ✅ implemented & tested (106 unit tests, 42-check UI smoke, desktop-session checks) | `panel/static/locale-*.json`, `app.js`, `tray.py`, `docs/TESTING.md` |
 | v1.3.0 release: commit + tag + push + CI/Release verification | ✅ done — release published, CI/Release workflows green | see “Release log” |
 | v1.4.0: README translations in 9 languages with cross-language navigation (zh-CN, zh-TW, en, ja, fr, es, pt, ru, ar), link-integrity test (106 unit tests), localized READMEs in deb | ✅ implemented & tested | `README*.md`, `tests/test_docs.py`, `docs/TESTING.md` §5.0 |
-| v1.4.0 release: commit + tag + push + CI/Release verification | 🔄 in progress at time of writing | see “Release log” |
+| v1.4.0 release: commit + tag + push + CI/Release verification | ✅ done — release published, CI/Release workflows green | see “Release log” |
 | Restore mouse to steady red + flash saved | ✅ done after every hardware test | `scripts/hw_verify.py` leaves red saved |
 
 ## Timeline (2026-12-26)
@@ -203,11 +203,26 @@ Working progress log for the project (last updated: 2026-12-27).
     每份文档顶部均有指向其它全部语种的导航行，两份原始 README 同步更新；新增 `tests/test_docs.py`（2 项，
     共 106 项单测）校验各语言文档存在、互相引用且本地链接无断链；deb 文档目录包含全部 9 份 README。
 
-### v1.4.0 — 2026-12-27 (releasing)
+### v1.4.0 — 2026-12-27 (published, latest)
 
 * Contents: README translations for 9 languages with cross-language nav, link-integrity test
-  (106 unit tests), localized READMEs shipped in the .deb; see `CHANGELOG.md` / `RELEASE_NOTES.md`.
-* Release commit/tag/push and CI/Release verification: filled in right below after the push.
+  (`tests/test_docs.py`, 106 unit tests total), all 9 READMEs shipped in the .deb; see
+  `CHANGELOG.md` / `RELEASE_NOTES.md`.
+* Release commit **`c91f7a4`**, annotated tag **`v1.4.0`**; `main` and tag pushed to both remotes
+  (`origin` GitHub + `gitee`).
+* GitHub Actions for `c91f7a4`: CI #16 (main) and CI #17 (tag `v1.4.0`) **success**;
+  Release #5 **success**.
+* GitHub Release <https://github.com/purplepalmdash/sim4-mousectl/releases/tag/v1.4.0> assets:
+  * `sims4-mousectl_1.4.0_all.deb` — 107 KB,
+    sha256 `d0aa597315a771d0868d0897a2bac4d6b2f5a79b4a0555a2a54cb23d26e9e524`
+  * `sims4-mousectl-1.4.0.tar.gz` — 487 KB,
+    sha256 `32b09532a834e5f3b96c022a6ceca16ecede4dbfe8620bdb3b84220cf4d88e36`
+    (matches the local `dist/` build)
+  * `SHA256SUMS` — sha256 `f648d9abaa573ce1444539c378815c5dd1ff88bedfde7ae9b58b4482bac0022f`
+* Local `dist/` build of `c91f7a4`: deb 109,568 bytes sha256 `4bb57384…2a7a`, source tarball
+  498,954 bytes sha256 `32b09532…8e36` (use the GitHub-hosted `SHA256SUMS` for downloads).
+* Gitee mirrors `main` = `c91f7a4` and tag `v1.4.0`.  Device untouched during this docs-only
+  release and remains steady red + saved.
 
 ## Verified on hardware (summary)
 
