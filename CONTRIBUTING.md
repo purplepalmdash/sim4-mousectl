@@ -7,9 +7,9 @@ Thanks for taking a look at sims4-mousectl / sims4-mouse-panel!
 ```sh
 git clone https://github.com/purplepalmdash/sim4-mousectl.git
 cd sims4-mousectl
-python3 -m unittest discover -s tests -v      # 100 tests, ~4 s, no hardware
+python3 -m unittest discover -s tests -v      # 104 tests, ~4 s, no hardware
 ./bin/sims4-mousectl --dry-run color red
-python3 scripts/ui_smoke.py                   # optional Playwright UI smoke test (30 checks)
+python3 scripts/ui_smoke.py                   # optional Playwright UI smoke test (42 checks)
 ```
 
 No hardware is needed for unit tests, `--dry-run`, or the UI smoke test.  `scripts/hw_verify.py`
@@ -41,6 +41,19 @@ verified on real hardware.
 * Use Conventional Commit messages (`feat:`, `fix:`, `docs:`, `test:`, `ci:`, …).
 * Keep the dual-remote layout in mind: `origin` is GitHub (`purplepalmdash/sim4-mousectl`), `gitee`
   is Gitee (`dash1218/sim4-mousectl`).  Tags `v*` trigger the release workflow.
+
+## Translations
+
+UI and tray strings live in `sims4_mousectl/panel/static/locale-<code>.json` (currently `en`,
+`zh-CN`, `zh-TW`, `ja`).  To add or improve a language:
+
+1. copy `locale-en.json` to `locale-xx.json` and translate every value (keep `{name}`, `{fw}`
+   placeholders intact);
+2. add the code to `LOCALES` in `panel/static/app.js` and `panel/tray.py` (and to the `--lang`
+   choices in `panel/launcher.py` and `cli.py`; optionally add `Name[xx]` / `Comment[xx]` to
+   `packaging/*.desktop.in`);
+3. run `python3 -m unittest discover -s tests` — `test_locale_files_are_complete_and_consistent`
+   checks key/placeholder parity against English.
 
 ## Scope
 

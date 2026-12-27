@@ -70,6 +70,30 @@ sims4-mouse-panel --no-browser --port 8765 --dry-run   # 不连硬件、固定�
 gir1.2-ayatanaappindicator3-0.1`）。缺少这些库时 `sims4-mouse-tray` 会自动退回“浏览器面板”模式，不影响灯光控制。
 从源码直接运行 `./bin/sims4-mouse-tray`（即使默认 `python3` 没有 GTK）也会自动切换到带 GTK 的 `/usr/bin/python3`。
 
+## 界面语言与 i18n（多语种）
+
+面板、托盘菜单与桌面菜单已内置以下语言：
+
+| 语言 | 代码 | 网页面板 | 托盘菜单 | 桌面菜单 Name/Comment |
+| --- | --- | --- | --- | --- |
+| English | `en` | ✅ | ✅ | ✅（默认回退语言） |
+| 简体中文 | `zh-CN` | ✅ | ✅ | ✅（`zh_CN`） |
+| 繁體中文 | `zh-TW` | ✅ | ✅ | ✅（`zh_TW`） |
+| 日本語 | `ja` | ✅ | ✅ | ✅ |
+
+* **自动检测**：网页面板按浏览器语言（`navigator.languages`）自动选择；托盘 / 自启动按系统 `LANG` / `LC_ALL` /
+  `LANGUAGE`（如 `zh_CN.UTF-8` → 简体中文，`zh_TW.UTF-8` → 繁體中文，`ja_JP.UTF-8` → 日本語）；桌面菜单项带
+  多语言 `Name` / `Comment` 字段，由桌面环境按系统语言显示。
+* **手动切换**：面板右上角地球图标下拉框可随时切换并记入浏览器 `localStorage`（刷新后保持）；也可用 URL 参数
+  `?lang=zh-CN` 或启动参数 `--lang zh-CN` 指定（`sims4-mouse-panel --lang …`、`sims4-mouse-tray --lang …`、
+  `sims4-mousectl gui --lang …`）。托盘菜单语言在下一次启动托盘时生效。
+* **翻译文件**：面板与托盘的文案统一放在 `sims4_mousectl/panel/static/locale-<code>.json`（同一份文件同时供网页与
+  托盘使用）；网页通过 `data-i18n` 属性 + `t(key, vars)` 取词，缺词回退英文；单元测试校验各语言的键集合与
+  `{name}` / `{fw}` 等占位符完全一致，防止漏翻或错位。
+* **新增语言**：复制 `locale-en.json` 翻译为 `locale-xx.json`，在 `app.js` 的 `LOCALES`、`tray.py` 的 `LOCALES`
+  以及 `launcher.py` / `cli.py` 的 `--lang` 选项里加入新代码，再跑 `python3 -m unittest discover -s tests`
+  即可验证完整性。欢迎贡献翻译 PR。
+
 ## 命令行工具能做什么
 
 | 灯光效果 | 命令 |
@@ -103,10 +127,10 @@ LED —— 和 Windows 上 SteelSeries Engine 做“颜色渐变”的方式完�
 ### 方式一：`.deb` 包（Release 附件）
 
 从 [GitHub Releases](https://github.com/purplepalmdash/sim4-mousectl/releases) 下载
-`sims4-mousectl_1.2.0_all.deb` 后安装：
+`sims4-mousectl_1.3.0_all.deb` 后安装：
 
 ```sh
-sudo apt install ./sims4-mousectl_1.2.0_all.deb
+sudo apt install ./sims4-mousectl_1.3.0_all.deb
 sims4-mouse-panel        # 或 sims4-mousectl gui；应用菜单里也有 “Sims 4 Mouse Panel”
 sims4-mousectl info
 ```
@@ -157,8 +181,8 @@ breathe COLOR [--period S]     呼吸灯（默认 2.4 秒/次）
 rainbow [--period S]           彩虹循环（默认 8 秒/圈）
 save                           把当前灯光设置保存到鼠标 flash
 list                           列出预设、颜色名与效果
-gui [--port N] [--no-browser] [--tray] [--open]
-                               打开图形面板（--tray 常驻托盘，--open 启动时打开浏览器）
+gui [--port N] [--no-browser] [--tray] [--open] [--lang CODE]
+                               打开图形面板（--tray 常驻托盘，--open 启动时打开浏览器，--lang 指定语言）
 ```
 
 独立入口：`sims4-mouse-panel`（面板 + 浏览器）、`sims4-mouse-tray`（常驻托盘图标；等价于 `sims4-mouse-panel --tray`）。
@@ -214,10 +238,12 @@ LED set to #ff0000
 
 ## 验证与测试
 
-* **100 个单元测试**（无硬件、无浏览器）：协议帧、颜色数学、效果与定时、设备探测、CLI、面板状态机/HTTP/安全、
-  启动器与配置路径，以及托盘辅助逻辑（autostart 文件、运行期 URL 文件、托盘参数）；CI 在 Python 3.10–3.13 上运行。
-* **30 项 UI 冒烟检查**（`scripts/ui_smoke.py`，Playwright 无头 Chromium）：色盘输入/自定义渐变/预设切换、
-  Off 帧、CPI 环与方向键、回报率滑块、LIVE PREVIEW 暂存/应用、SAVE/REVERT、配置档新建/切换/删除、视角切换、无控制台错误。
+* **104 个单元测试**（无硬件、无浏览器）：协议帧、颜色数学、效果与定时、设备探测、CLI、面板状态机/HTTP/安全、
+  启动器与配置路径、托盘辅助逻辑（autostart、运行期 URL、托盘参数），以及 i18n 校验（语言归一化/环境检测、
+  翻译器回退、4 种语言的键集合与占位符对齐）；CI 在 Python 3.10–3.13 上运行。
+* **42 项 UI 冒烟检查**（`scripts/ui_smoke.py`，Playwright 无头 Chromium）：色盘输入/自定义渐变/预设切换、
+  Off 帧、CPI 环与方向键、回报率滑块、LIVE PREVIEW 暂存/应用、SAVE/REVERT、配置档新建/切换/删除、视角切换、
+  语言切换（简中/繁中/日语→英文、刷新后保持）与无控制台错误。
 * **11 项真机线级验证**（`scripts/hw_verify.py`，usbmon）：Color Shift 连续 14 帧、间距 100.0 ms、`07 00` 帧头；
   常亮帧后跟全零帧；SAVE 帧 `09 00`；固件查询 1.50。
 * 真机目检：常亮颜色、27 秒演示（rainbow → breathe → spectrum → aurora → shift → 红）经机主确认全部符合预期；
@@ -238,8 +264,8 @@ LED set to #ff0000
 ## 开发与构建
 
 ```sh
-python3 -m unittest discover -s tests -v      # 100 个单元测试，无需硬件
-python3 scripts/ui_smoke.py                   # 30 项 UI 冒烟（可选依赖 playwright + chromium）
+python3 -m unittest discover -s tests -v      # 104 个单元测试，无需硬件
+python3 scripts/ui_smoke.py                   # 42 项 UI 冒烟（可选依赖 playwright + chromium）
 sudo python3 scripts/hw_verify.py             # 11 项真机 usbmon 验证（需要鼠标 + usbmon）
 scripts/build-deb.sh                          # dist/sims4-mousectl_<ver>_all.deb
 scripts/build-release.sh                      # .deb + 源码包 + SHA256SUMS（要求在干净提交上运行）

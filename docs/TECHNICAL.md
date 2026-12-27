@@ -195,7 +195,7 @@ Payload:
 | Path | Content |
 | --- | --- |
 | `/usr/bin/sims4-mousectl`, `/usr/bin/sims4-mouse-panel`, `/usr/bin/sims4-mouse-tray` | thin wrappers adding `/usr/lib/sims4-mousectl` to `sys.path` (override with `SIMS4_MOUSECTL_LIB` for testing) |
-| `/usr/lib/sims4-mousectl/sims4_mousectl/…` | Python package including `panel/static/*` |
+| `/usr/lib/sims4-mousectl/sims4_mousectl/…` | Python package including `panel/static/*` (HTML/CSS/JS + `locale-{en,zh-CN,zh-TW,ja}.json`) |
 | `/usr/lib/udev/rules.d/60-sims4-mouse.rules` | hidraw `uaccess`/`plugdev` permissions for `1038:1386` |
 | `/usr/share/applications/sims4-mouse-panel.desktop` | menu entry “Sims 4 Mouse Panel” → `/usr/bin/sims4-mouse-tray --open` (opens panel + tray) |
 | `/usr/share/applications/sims4-mouse-tray.desktop` | menu entry “Sims 4 Mouse Tray” → `/usr/bin/sims4-mouse-tray` (tray only) |
@@ -274,3 +274,30 @@ and panel work without them).
   (124.4 Hz) and the 500 Hz measurement was inconclusive due to movement gaps.
 
 > AI生成
+
+## 9. Internationalisation (i18n, v1.3.0)
+
+* **Locale files** — `panel/static/locale-<code>.json` for `en`, `zh-CN`, `zh-TW`, `ja`
+  (nested dictionaries; `meta.name` holds the native language name, `tray.*` the tray strings,
+  `presets.<name>.label|summary` preset names, the rest the web panel).  Served as
+  `application/json` by the static handler (`CONTENT_TYPES[".json"]`) through the same path
+  whitelist as CSS/JS.
+* **Browser lookup** — `t(key, vars)` walks the nested object, falls back to the loaded English
+  dictionary and finally to the key itself; `{name}`-style placeholders are substituted from
+  `vars`.  `normalizeLocale()` maps `zh_TW/zh-HK/zh-MO/zh-Hant*` → `zh-TW`, other `zh*` → `zh-CN`,
+  `ja*` → `ja`, `en*` → `en`.  Initial locale: `?lang=` → `localStorage["sims4-lang"]` →
+  `navigator.languages` → `en`.  `setLocale()` loads (and caches) the JSON, stores the choice,
+  updates `<html lang>`, runs `applyStaticTranslations()` (text / HTML / title / aria variants,
+  including SVG `<title>` and hotspot labels) and rebuilds the JS-generated controls.
+* **Tray lookup** — `tray.detect_locale()` scans `LANGUAGE` (a colon-separated priority list),
+  `LC_ALL`, `LC_MESSAGES`, `LANG`, normalising each part; `make_translator(lang=None)` loads the
+  locale JSON and returns a `t(key, vars)` closure with English fallback and a `.locale`
+  attribute.  `--lang` overrides detection for both the tray labels and `?lang=` appended to
+  panel URLs opened by the launcher/tray.  The autostart desktop entry includes
+  `Name[zh_CN]`, `Name[zh_TW]`, `Name[ja]` (plus English) and matching comments.  The runtime
+  URL file is only written by default single-instance trays (`advertise` flag), so `--dry-run`,
+  custom `--config`, explicit `--port` or `--no-reuse` instances cannot clobber it.
+* **Packaging** — locale JSON files travel inside the Python package (no extra packaging step);
+  desktop templates carry `Name[zh_CN|zh_TW|ja]` / `Comment[zh_CN|zh_TW|ja]`.
+* **Validation** — unit tests flatten each locale and compare keys/placeholders against English;
+  the Playwright smoke test switches the live page through all four languages and reloads.

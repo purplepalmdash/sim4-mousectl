@@ -3,6 +3,35 @@
 All notable changes to this project are documented here.  The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-27
+
+### Added
+
+* **Internationalisation (i18n)** for the panel and the tray:
+  * Web panel languages: **English**, **简体中文**, **繁體中文**, **日本語** — automatic detection from the
+    browser (`navigator.languages`), a globe language dropdown in the title bar that switches live and
+    remembers the choice in `localStorage`, plus `?lang=CODE` URL and `--lang CODE` launch options
+    (`sims4-mouse-panel`, `sims4-mouse-tray`, `sims4-mousectl gui`).
+  * Tray menu / status / quick-lighting labels follow the system locale (`LANGUAGE`, `LC_ALL`,
+    `LC_MESSAGES`, `LANG`; e.g. `zh_CN.UTF-8`, `zh_TW.UTF-8`, `ja_JP.UTF-8`) or `--lang`; preset names
+    are translated too (e.g. `色彩渐变：极光`).
+  * Desktop entries carry `Name[zh_CN|zh_TW|ja]` / `Comment[...]`; the autostart entry written by
+    “Start on Login” likewise includes localized names.
+  * Shared translation files `sims4_mousectl/panel/static/locale-{en,zh-CN,zh-TW,ja}.json` used by both
+    the web UI and the tray; `t(key, vars)` lookup with `{name}` interpolation and English fallback;
+    `data-i18n` markup plus dynamic string re-rendering on language change.
+* 4 new unit tests (total **104**) including locale-file completeness (identical key sets and
+  `{placeholder}` sets across languages); UI smoke test extended to 42 checks (language switching,
+  dynamic translations, persistence across reload).
+* Documentation: i18n sections in README (zh/en), `IMPLEMENTATION.md`, `TECHNICAL.md`;
+  desktop-session i18n checks in `TESTING.md`; translation contributions guide in `CONTRIBUTING.md`.
+
+### Fixed
+
+* A non-default tray instance (`--dry-run`, custom `--config`, explicit `--port` or `--no-reuse`) no
+  longer writes/clears the single-instance runtime URL file (`advertise` flag), so it cannot clobber a
+  running default tray's URL.  (Restored the running instance's runtime entry after finding this.)
+
 ## [1.2.0] - 2026-12-27
 
 ### Added

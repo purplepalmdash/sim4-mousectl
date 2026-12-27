@@ -135,6 +135,6 @@ Checked on 2026-12-26 against a 1038:1386 mouse (firmware `1.50`, USB bus 3):
   the device skip reports (a following capture showed completions at 2 ms multiples); the owner
   asked to defer further measurements, so 250/500 Hz and the CPI levels remain descriptor-derived.
 * Reset remains deliberately unused; `scripts/hw_verify.py` and `scripts/ui_smoke.py` automate the
-  panel-level regression checks (11 and 30 checks respectively).
+  panel-level regression checks (11 and 42 checks respectively).
 
 > AI生成

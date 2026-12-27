@@ -83,6 +83,33 @@ The tray uses PyGObject + Ayatana AppIndicator (present on Ubuntu GNOME; the `.d
 `sims4-mouse-tray` falls back to the browser-panel mode and lighting control still works. Running
 `./bin/sims4-mouse-tray` from a checkout automatically hands over to the system `/usr/bin/python3` that ships GTK.
 
+## Interface languages and i18n
+
+The panel, tray menu and desktop entries ship with these languages:
+
+| Language | Code | Web panel | Tray menu | Desktop Name/Comment |
+| --- | --- | --- | --- | --- |
+| English | `en` | ✅ | ✅ | ✅ (fallback language) |
+| 简体中文 | `zh-CN` | ✅ | ✅ | ✅ (`zh_CN`) |
+| 繁體中文 | `zh-TW` | ✅ | ✅ | ✅ (`zh_TW`) |
+| 日本語 | `ja` | ✅ | ✅ | ✅ |
+
+* **Automatic detection** — the web panel follows the browser languages (`navigator.languages`); the tray /
+  autostart entry follows the system `LANG` / `LC_ALL` / `LANGUAGE` (e.g. `zh_CN.UTF-8` → Simplified Chinese,
+  `zh_TW.UTF-8` → Traditional Chinese, `ja_JP.UTF-8` → Japanese); desktop entries carry localized
+  `Name` / `Comment` fields rendered by the desktop environment.
+* **Manual switching** — the globe dropdown in the panel title bar switches language live and remembers the
+  choice in browser `localStorage`; a URL parameter (`?lang=zh-CN`) or launch option (`--lang zh-CN` for
+  `sims4-mouse-panel`, `sims4-mouse-tray` and `sims4-mousectl gui`) also forces a language.  The tray menu
+  uses the language chosen at tray start-up.
+* **Translation files** — all panel and tray strings live in `sims4_mousectl/panel/static/locale-<code>.json`
+  (the same files feed both the web UI and the tray).  The web UI uses `data-i18n` attributes plus `t(key, vars)`
+  with English fallback; a unit test asserts that every language has the same key set and the same
+  `{name}` / `{fw}` placeholders as English, so missing or misaligned translations fail the suite.
+* **Adding a language** — copy `locale-en.json` to `locale-xx.json`, translate it, add the code to `LOCALES`
+  in `app.js` and `tray.py` and to the `--lang` choices in `launcher.py` / `cli.py`, then run
+  `python3 -m unittest discover -s tests`.  Translation PRs are welcome.
+
 ## CLI quick reference
 
 | Lighting effect | Command |
@@ -115,11 +142,11 @@ Requirements: Linux with `hidraw` (any current distro) and Python ≥ 3.10 (stan
 
 ### Option 1: `.deb` package (release asset)
 
-Download `sims4-mousectl_1.2.0_all.deb` from
+Download `sims4-mousectl_1.3.0_all.deb` from
 [GitHub Releases](https://github.com/purplepalmdash/sim4-mousectl/releases), then:
 
 ```sh
-sudo apt install ./sims4-mousectl_1.2.0_all.deb
+sudo apt install ./sims4-mousectl_1.3.0_all.deb
 sims4-mouse-panel        # or: sims4-mousectl gui; the app menu also has “Sims 4 Mouse Panel”
 sims4-mousectl info
 ```
@@ -173,8 +200,9 @@ breathe COLOR [--period S]     fade in/out (2.4 s/cycle default)
 rainbow [--period S]           hue cycle (8 s/cycle default)
 save                           store current lighting settings in mouse flash
 list                           show presets, named colours and effects
-gui [--port N] [--no-browser] [--tray] [--open]
-                               open the graphical panel (--tray keeps a tray icon, --open opens the browser)
+gui [--port N] [--no-browser] [--tray] [--open] [--lang CODE]
+                               open the graphical panel (--tray keeps a tray icon, --open opens the browser,
+                               --lang selects the interface language)
 ```
 
 Dedicated launchers: `sims4-mouse-panel` (panel + browser) and `sims4-mouse-tray` (resident tray icon;
@@ -227,12 +255,15 @@ and internals: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and
 
 ## Verification and tests
 
-* **100 unit tests** (no hardware, no browser): protocol frames, colour maths, effect timing,
-  device discovery, CLI, panel state machine/HTTP/security, launcher/config paths and tray helpers
-  (autostart file, runtime URL file, tray arguments); CI runs on Python 3.10–3.13.
-* **30-check headless UI smoke test** (`scripts/ui_smoke.py`, Playwright Chromium): picker/hex/
+* **104 unit tests** (no hardware, no browser): protocol frames, colour maths, effect timing,
+  device discovery, CLI, panel state machine/HTTP/security, launcher/config paths, tray helpers
+  (autostart file, runtime URL file, tray arguments) and i18n checks (locale normalization/env
+  detection, translator fallback, identical key sets + placeholders in en / zh-CN / zh-TW / ja);
+  CI runs on Python 3.10–3.13.
+* **42-check headless UI smoke test** (`scripts/ui_smoke.py`, Playwright Chromium): picker/hex/
   custom stops/preset switching, Off frames, CPI dial & arrow keys, polling slider, live preview
-  staging/re-apply, SAVE/REVERT, profile new/switch/delete, view toggle, no console errors.
+  staging/re-apply, SAVE/REVERT, profile new/switch/delete, view toggle, language switching
+  (zh-CN / zh-TW / ja → en, persisted across reload) and no console errors.
 * **11-check real-hardware wire test** (`scripts/hw_verify.py`, usbmon): 14-frame Color Shift stream
   at 100.0 ms spacing with `07 00` frames, steady frame + all-zero stop frame, SAVE frame `09 00`,
   firmware 1.50.
@@ -256,8 +287,8 @@ and internals: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and
 ## Development and building
 
 ```sh
-python3 -m unittest discover -s tests -v      # 100 unit tests, no hardware
-python3 scripts/ui_smoke.py                   # 30 UI checks (optional playwright + chromium)
+python3 -m unittest discover -s tests -v      # 104 unit tests, no hardware
+python3 scripts/ui_smoke.py                   # 42 UI checks (optional playwright + chromium)
 sudo python3 scripts/hw_verify.py             # 11 wire checks with the mouse + usbmon
 scripts/build-deb.sh                          # dist/sims4-mousectl_<ver>_all.deb
 scripts/build-release.sh                      # .deb + source tarball + SHA256SUMS (clean tree required)

@@ -6,7 +6,7 @@ Working progress log for the project (last updated: 2026-12-27).
 * Repositories (dual remote):
   * GitHub `git@github.com:purplepalmdash/sim4-mousectl.git` (`origin`)
   * Gitee `git@gitee.com:dash1218/sim4-mousectl.git` (`gitee`)
-* Latest release: **v1.2.0** (v1.0.0, v1.1.0, v1.1.1 and v1.2.0 are all published to both remotes)
+* Latest release: **v1.2.0**; v1.3.0 (i18n) is being released — see “Release log”
 
 ## Status board
 
@@ -18,7 +18,7 @@ Working progress log for the project (last updated: 2026-12-27).
 | CI smoke fix (arg order, Python 3.10–3.13) | ✅ done, pushed (`391b814`) | GitHub Actions |
 | Graphical panel `sims4-mouse-panel` (backend + web UI, Engine 3.2.6 style) | ✅ done | `sims4_mousectl/panel/`, `docs/IMPLEMENTATION.md` |
 | Panel unit tests (31 new; 93 total) | ✅ 93 OK | `tests/test_panel.py` |
-| Playwright headless UI smoke test (30 checks) | ✅ 30/30 (repeated 4×) | `scripts/ui_smoke.py` |
+| Playwright headless UI smoke test (42 checks, incl. i18n) | ✅ 42/42 (5 consecutive runs) | `scripts/ui_smoke.py` |
 | Real-hardware panel wire verification (`usbmon`, 11 checks) | ✅ 11/11 | `scripts/hw_verify.py` |
 | Docs: IMPLEMENTATION / TECHNICAL / TESTING / RELEASE / PROGRESS / RELEASE_NOTES; README (zh+en), protocol, CHANGELOG, CONTRIBUTING | ✅ written | `docs/`, root files |
 | Screenshots (main, LED dialog, Color Shift dialog) | ✅ in repo | `docs/images/*.png` |
@@ -27,6 +27,8 @@ Working progress log for the project (last updated: 2026-12-27).
 | v1.1.1 patch release (install.sh desktop icon path fix + docs) | ✅ done — release published, CI/Release workflows green | see “Release log” below |
 | v1.2.0: resident tray icon (`sims4-mouse-tray`, GTK3/Ayatana AppIndicator), two application-menu entries, Quick Lighting, Start on Login, single-instance reuse | ✅ implemented & tested (100 unit tests, real GNOME desktop tray session) | `panel/tray.py`, `packaging/sims4-mouse-*.desktop.in`, `docs/TESTING.md` §5.1 |
 | v1.2.0 release: commit + tag + push to GitHub & Gitee + CI/Release verification | ✅ done — release published, CI/Release workflows green | see “Release log” |
+| v1.3.0: i18n — English / 简体中文 / 繁體中文 / 日本語 for web panel + tray, auto-detect, switcher, `?lang=`/`--lang`, localized desktop/autostart entries, shared locale JSON files | ✅ implemented & tested (104 unit tests, 42-check UI smoke, desktop-session checks) | `panel/static/locale-*.json`, `app.js`, `tray.py`, `docs/TESTING.md` |
+| v1.3.0 release: commit + tag + push + CI/Release verification | 🔄 in progress at time of writing | see “Release log” |
 | Restore mouse to steady red + flash saved | ✅ done after every hardware test | `scripts/hw_verify.py` leaves red saved |
 
 ## Timeline (2026-12-26)
@@ -152,6 +154,27 @@ Working progress log for the project (last updated: 2026-12-27).
   with `install.sh` (Sims 4 Mouse Panel → `sims4-mouse-tray --open`, Sims 4 Mouse Tray →
   `sims4-mouse-tray`).  Device left steady red + saved (`hw_verify.py` 11/11 after the tray
   measurements; `usbmon` module was reloaded after the overnight reboot).
+
+10. **i18n / 多语种 (v1.3.0, 2026-12-27)** — owner asked for Chinese translation / i18n settings for users of
+    other languages.  Added shared locale JSON files (`locale-en.json`, `locale-zh-CN.json`, `locale-zh-TW.json`,
+    `locale-ja.json`) consumed by both the web panel and the tray; web UI auto-detects `navigator.languages`,
+    title-bar globe dropdown switches live + persists in `localStorage`, `?lang=` URL & `--lang` launch override;
+    tray/autostart follows `LANG`/`LC_ALL`/`LANGUAGE` (or `--lang`), preset names translated; desktop templates
+    carry `Name/Comment[zh_CN|zh_TW|ja]`; 4 new unit tests (104 total) enforce locale key/placeholder parity;
+    UI smoke extended to 42 checks (zh-CN/zh-TW/ja/en switching, dynamic strings, reload persistence).
+    Desktop-session checks: Chromium locale zh-CN auto-selected Chinese; `?lang=zh-TW` → `還原`, `?lang=ja` →
+    `元に戻す`; tray with `LANG=zh_CN.UTF-8` showed Chinese DBusMenu labels (`打开控制面板`, `快捷灯光`,
+    `色彩渐变：极光`, …).  Fixed a runtime-file clobber found while testing: non-default trays (`--dry-run`/
+    custom config/port/`--no-reuse`) no longer write or clear `sims4-mousectl-tray.json` (`advertise` flag);
+    the URL of the owner's already-running tray (pid 27113) was restored.  The owner's running tray still shows
+    the pre-update English menu until restarted; the web panel it serves already uses the new i18n assets.
+
+### v1.3.0 — 2026-12-27 (releasing)
+
+* Contents: i18n for web panel + tray (English / 简体中文 / 繁體中文 / 日本語), language switcher,
+  `?lang=`/`--lang`, localized desktop/autostart entries, shared locale JSON, completeness tests,
+  runtime-file `advertise` fix; see `CHANGELOG.md` / `RELEASE_NOTES.md`.
+* Release commit/tag/push and CI/Release results: filled in right below after the push.
 
 ## Verified on hardware (summary)
 

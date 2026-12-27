@@ -1,12 +1,12 @@
 # Test documentation
 
 Test levels, what they cover, how to reproduce them and the results recorded on
-2026-12-27 (version 1.2.0 — adds the tray icon; lighting code identical to 1.1.0; mouse firmware 1.50).
+2026-12-27 (version 1.3.0 — adds i18n; lighting protocol identical to 1.1.0; mouse firmware 1.50).
 
 | Level | Location | Hardware needed | Result (2026-12-26) |
 | --- | --- | --- | --- |
-| Unit tests (`unittest`) | `tests/` | no | **100 tests OK** |
-| Headless UI smoke (Playwright) | `scripts/ui_smoke.py` | no (dry-run panel) | **30/30 checks passed** (4 repeated runs) |
+| Unit tests (`unittest`) | `tests/` | no | **104 tests OK** |
+| Headless UI smoke (Playwright) | `scripts/ui_smoke.py` | no (dry-run panel) | **42/42 checks passed** (5 consecutive runs) |
 | Real-hardware wire verification (`usbmon`) | `scripts/hw_verify.py` | mouse + usbmon | **11/11 checks passed** |
 | Exploratory UI flows (Playwright) | manual session | no | passed (colour drag/hue, hex/RGB, custom stops, dial, slider, profiles, live preview, save/revert); folded into `ui_smoke.py` |
 | Hardware visual checks | manual | mouse + eyes | steady colours, 27 s effect demo, flash persistence (see below) |
@@ -15,7 +15,7 @@ Test levels, what they cover, how to reproduce them and the results recorded on
 ## 1. Unit tests
 
 ```sh
-python3 -m unittest discover -s tests -v     # 100 tests, ~4 s, no hardware
+python3 -m unittest discover -s tests -v     # 104 tests, ~4 s, no hardware
 ```
 
 | Module | Tests | What it exercises |
@@ -25,7 +25,7 @@ python3 -m unittest discover -s tests -v     # 100 tests, ~4 s, no hardware
 | `tests/test_effects.py` | 19 | cyclic and closed gradients, single/two-stop gradients, all five preset definitions, steady/breathe/rainbow/shift, interval clamp (10 ms rule), `plan_total_time` (repeat/duration), tick counts incl. non-integer periods |
 | `tests/test_device.py` | 6 | `/sys/class/hidraw` scanning with fake sysfs (picks usage page `0xFFC0`, ignores other devices, fallback, missing device/sysfs), dry-run transport validation |
 | `tests/test_cli.py` | 20 | every CLI subcommand under `--dry-run` with a patched transport: exact frame sequences for colour/off/save, colour parsing errors, preset/shift/breathe/rainbow frame counts and values, repeat/duration limits, quiet mode, bad options, usage errors |
-| `tests/test_panel.py` | 38 | state validation (field types, ranges, unknown fields), preset helpers, config store round-trip/corruption, controller lifecycle (startup frames, diff apply, brightness scaling, colorshift worker start/stop, live preview staging, save/revert/persistence, profile lifecycle, reconnect, invalid state), HTTP server (token, Host check, CSP, static path whitelist, JSON/413/415/404/400 errors, all action endpoints, body-size limit), launcher/CLI `gui` parsing, XDG config path, **tray helpers** (autostart entry round-trip + quoting, runtime file/live-URL reuse with live/dead PID + unreachable port, garbage handling, quick-action table, icon directory, tray parser defaults, `gui --tray --open` forwarding) |
+| `tests/test_panel.py` | 42 | state validation (field types, ranges, unknown fields), preset helpers, config store round-trip/corruption, controller lifecycle (startup frames, diff apply, brightness scaling, colorshift worker start/stop, live preview staging, save/revert/persistence, profile lifecycle, reconnect, invalid state), HTTP server (token, Host check, CSP, static path whitelist incl. locale JSON, JSON/413/415/404/400 errors, all action endpoints, body-size limit), launcher/CLI parsing incl. `--lang`, XDG config path, **tray helpers** (autostart entry round-trip + localized names, runtime file/live-URL reuse with live/dead PID + unreachable port, garbage handling, quick-action table, icon directory, tray parser defaults, `gui --tray --open --lang` forwarding), **i18n** (locale normalization + env detection, translator fallback/interpolation, locale-file key/placeholder parity for en/zh-CN/zh-TW/ja, quick-action label translation) |
 
 CI fix note: the first CI run (commit `d500a43`) failed because the smoke step passed
 `--quiet` after the subcommand and the Python 3.9 setup failed on the runner.  The
@@ -138,10 +138,12 @@ Additional wire evidence collected earlier with the CLI:
 Environment: Ubuntu GNOME (Wayland), `gnome-shell-extension-appindicator` / ubuntu-appindicators enabled,
 `python3-gi 3.48.2`, `gir1.2-ayatanaappindicator3-0.1`.  Recorded 2026-12-27.
 
-**Automated helpers (unit tests):** `TrayHelperTests` (7 tests) cover the autostart file, runtime URL
-file/reuse rules and quick actions; `LauncherTests.test_tray_parser_defaults` and
-`test_cli_gui_passes_tray_flags` cover the CLI flags.  `python3 -m unittest discover -s tests` →
-**100 tests OK**.
+**Automated helpers (unit tests):** `TrayHelperTests` (11 tests) cover the autostart file
+(including `Name[zh_CN|zh_TW]`), runtime URL file/reuse rules, quick actions, locale
+normalization/env detection, translator fallback/interpolation, locale-file completeness and
+quick-action label translation; `LauncherTests.test_tray_parser_defaults` and
+`test_cli_gui_passes_tray_flags` cover the CLI flags including `--lang`.  `python3 -m unittest
+discover -s tests` → **104 tests OK**.
 
 **Live desktop test (manual, dry-run and real device):**
 
@@ -167,16 +169,32 @@ Note: when launching the tray from a shell whose `XDG_CONFIG_HOME` is overridden
 autostart/panel files go to that XDG config dir; the desktop environment launches it with the normal
 `~/.config`.  The tray respects `XDG_CONFIG_HOME` by design.
 
+### Tray / launcher i18n checks (v1.3.0, desktop session)
+
+| Check | Result |
+| --- | --- |
+| Browser auto-detection | Chromium with `locale=zh-CN` and no stored choice opened the panel in Simplified Chinese (`#langSelect` = `zh-CN`, title `The Sims 4 Config - 模拟人生 4 鼠标配置`) |
+| URL override | `?lang=zh-TW` → `#langSelect` = `zh-TW`, `#revertBtn` = `還原`; `?lang=ja` → `元に戻す` |
+| Switcher + persistence + dynamic strings | Playwright UI smoke checks (#30–#41): selector option list, zh-CN live label / CPI heading / title / `<html lang>` / dialog title / preset names / effect segment, reload keeps zh-CN, zh-TW dialog title `燈光`, ja live label, back to English — all pass in 5 consecutive runs |
+| Tray menu localization (`LANG=zh_CN.UTF-8`, dry-run tray + DBusMenu) | labels: `打开控制面板`, `已连接 （干跑）`, `快捷灯光`, `红色常亮`, `模拟人生绿常亮`, `蓝色常亮`, `色彩渐变：极光/余烬/海洋/光谱`, `关闭灯光`, `登录时启动`, `退出`; tray title/status log in Chinese |
+| Non-default tray must not hijack the runtime file | after adding the `advertise` flag, starting a `--dry-run --config … --port 8792 --no-reuse` tray left the running default tray's `sims4-mousectl-tray.json` untouched (verified) |
+| Locale completeness | unit test compares flattened key sets & `{placeholder}` sets of zh-CN / zh-TW / ja against en — identical |
+
+Note: a tray instance started from the application menu by the owner during v1.2.0 continued running
+with the old (English) menu labels while the web panel it serves already picked up the new static
+i18n assets; quitting and re-launching the tray loads the localized menu (expected behaviour).
+
 ## 6. Regression checklist
 
 Before a release:
 
 1. `python3 -m unittest discover -s tests -v` → all pass.
-2. `python3 scripts/ui_smoke.py` → `UI SMOKE PASSED (30 checks)` (requires playwright).
+2. `python3 scripts/ui_smoke.py` → `UI SMOKE PASSED (42 checks)` (requires playwright).
 3. `sh -n install.sh && sh -n scripts/build-deb.sh && sh -n scripts/build-release.sh`.
 4. `python3 scripts/hw_verify.py` with the mouse attached → 11 checks pass.
 5. Tray check in a desktop session: `sims4-mouse-tray` shows the indicator, menu actions work,
-   `sims4-mouse-panel` reuses the running instance, Quit exits cleanly (see §5.1).
+   `sims4-mouse-panel` reuses the running instance, Quit exits cleanly (see §5.1); with
+   `LANG=zh_CN.UTF-8` the tray menu labels are Chinese; `--lang` forces a language.
 6. `desktop-file-validate` on both installed `.desktop` entries; `bash scripts/build-release.sh`
    and inspect the `.deb` with `dpkg-deb --info`, `dpkg-deb --contents`; extract and run the
    wrappers (see `docs/RELEASE.md`).

@@ -1,4 +1,4 @@
-# Implementation notes (v1.2.0)
+# Implementation notes (v1.3.0)
 
 This document describes **what** was built for `sims4-mousectl` / `sims4-mouse-panel`
 and how it maps to the reference: SteelSeries Engine 3.2.6's “The Sims 4 Config”
@@ -33,6 +33,7 @@ backend; the UI is a same-origin HTML/CSS/JS single-page app served by the tool 
 | 4 CPI levels 400 / 800 / 1200 / 1600 | Circular CPI gauge, click the ring, arrow buttons or ←/→ keys; sends `03 00 level` | Implemented (descriptor-derived) |
 | Polling rate 125 / 250 / 500 Hz | Waveform graph + 3-stop slider; sends `04 00 level` | Implemented (125 Hz measured on hardware; 250/500 descriptor-derived) |
 | Application menu / resident tray icon | Two menu entries: “Sims 4 Mouse Panel” (opens panel + tray) and “Sims 4 Mouse Tray”; tray menu with Open Control Panel, status, Quick Lighting, Start on Login, Quit | Implemented (v1.2.0) |
+| Multi-language UI | English, 简体中文, 繁體中文, 日本語 for the web panel, tray menu and desktop entries; auto-detect + live switcher + `?lang=` / `--lang` override | Implemented (v1.3.0) |
 | Rebind 5 buttons + macros | ACTIONS list and B1–B5 hotspots for parity, **no remapping** | Intentionally not implemented (driver-level feature; Linux remapping belongs to the OS input layer, e.g. `input-remapper`) |
 | Multiple configurations | Named profiles saved to `~/.config/sims4-mousectl/panel.json`; NEW / switch / delete | Implemented |
 | LIVE PREVIEW ON, REVERT, SAVE | Live preview toggle (staged edits when off), REVERT to last saved snapshot, SAVE writes flash (`09 00`) | Implemented |
@@ -55,11 +56,15 @@ sims4_mousectl/
     controller.py           PanelController: HID I/O, effect thread, diff apply, profiles
     server.py               ThreadingHTTPServer on 127.0.0.1, token + Host checks, CSP
     launcher.py             `sims4-mouse-panel` / `sims4-mouse-tray` arguments, server lifecycle, tray hand-over
-    tray.py                 GTK3 + Ayatana AppIndicator tray icon, quick lighting, autostart, runtime URL file
+    tray.py                 GTK3 + Ayatana AppIndicator tray icon, quick lighting, autostart, runtime URL file, tray i18n
     static/
       index.html            panel markup + original mouse SVG artwork
       app.css               dark/orange theme, responsive rules
-      app.js                state sync, picker, presets, gauge, slider, profiles, dialog
+      app.js                state sync, picker, presets, gauge, slider, profiles, dialog, i18n
+      locale-en.json        UI + tray strings (English, fallback)
+      locale-zh-CN.json     简体中文
+      locale-zh-TW.json     繁體中文
+      locale-ja.json        日本語
 packaging/
   sims4-mouse-panel.svg     app icon (original Plumbob mark)
   sims4-mouse-panel.desktop.in   "Sims 4 Mouse Panel" entry (tray + browser)
@@ -69,11 +74,11 @@ packaging/
 scripts/
   build-deb.sh              builds dist/sims4-mousectl_<ver>_all.deb
   build-release.sh          builds .deb + source tarball + SHA256SUMS
-  ui_smoke.py               headless-Chromium end-to-end UI checks (30 checks)
+  ui_smoke.py               headless-Chromium end-to-end UI checks (42 checks)
   hw_verify.py              real-hardware usbmon wire verification (11 checks)
 udev/60-sims4-mouse.rules   udev rule granting the seat user access to hidraw
 install.sh                  source-tree installer (udev + launchers + desktop entries)
-tests/                      100 unittest cases (no hardware, no browser needed)
+tests/                      104 unittest cases (no hardware, no browser needed)
 docs/                       protocol, implementation, technical, testing, release notes
 ```
 
@@ -281,6 +286,44 @@ the `sims4-mouse-panel` console script call `main`; `bin/sims4-mouse-tray` and t
 opens `webbrowser.open(url)` unless `--no-browser`, serves until Ctrl-C and shuts
 down the controller (stopping the effect thread and closing the device).
 
+### 4.7 Internationalisation (i18n, v1.3.0)
+
+* **One source of strings per language** — `panel/static/locale-<code>.json` holds nested
+  objects: UI sections (`titlebar`, `sidebar`, `device`, `actions`, `stage`, `cpi`, `polling`,
+  `bar`, `status`, `effect`, `brightness`, `presets`, `led`, `toast`) plus a `tray` group for the
+  tray menu/status.  Shipped codes: `en` (reference/fallback), `zh-CN`, `zh-TW`, `ja`.
+  The same JSON files are consumed by the browser (via `/static/locale-*.json`) and by the tray
+  (`tray.make_translator()`), so web and tray never drift apart.
+* **Web UI** — static markup carries `data-i18n` (textContent), `data-i18n-html` (innerHTML for
+  the two help paragraphs containing `<code>`/`<b>`), `data-i18n-title` (title attribute),
+  `data-i18n-aria` (aria-label) and optional `data-i18n-vars` JSON for interpolated texts like
+  `Button {n}`.  `applyStaticTranslations()` re-applies them on every language switch.
+  Dynamic strings built in JS go through `t(key, vars)` with `{name}` placeholders;
+  preset labels/summaries come from `presets.<name>.label|summary`, action success toasts are
+  generated client-side (the server's English `message` is no longer displayed), and
+  `buildStaticUI()` is re-run on a language switch so generated controls (segments, presets,
+  custom stops, scale labels) pick up the new locale.
+* **Selection order** — `?lang=` URL parameter → `localStorage["sims4-lang"]` →
+  `navigator.languages` (`zh-TW/HK/MO/Hant` → `zh-TW`, other `zh` → `zh-CN`, `ja` → `ja`,
+  `en` → `en`) → `en`.  A title-bar `<select id="langSelect">` (globe icon, native language names)
+  calls `setLocale()`, persists the choice and rebuilds the UI.  `<html lang>` is updated.
+* **Tray / launcher** — `tray.detect_locale()` reads `LANGUAGE`, `LC_ALL`, `LC_MESSAGES`,
+  `LANG` (first matching entry, e.g. `zh_CN.UTF-8` → `zh-CN`); `make_translator(lang)` loads
+  the locale JSON with English fallback and `{placeholder}` interpolation; `quick_action_label()`
+  also translates preset names (`Color Shift: Aurora` → `色彩渐变：极光`).  `--lang CODE` on
+  `sims4-mouse-panel` / `sims4-mouse-tray` / `sims4-mousectl gui` overrides detection and is
+  appended as `?lang=CODE` to browser URLs opened by the launcher/tray.
+* **Desktop / autostart entries** — templates carry `Name[zh_CN|zh_TW|ja]` and
+  `Comment[zh_CN|zh_TW|ja]`; the autostart entry written by the tray likewise includes localized
+  `Name`/`Comment` fields.
+* **Quality gate** — `TrayHelperTests.test_locale_files_are_complete_and_consistent` flattens
+  every locale and requires the exact same key set, non-empty string values and identical
+  `{placeholder}` sets as English; `ui_smoke.py` switches the live UI through zh-CN / zh-TW / ja /
+  en, checks translated static + dynamic strings and persistence across reload.
+* **Adding a language** — copy `locale-en.json` → `locale-xx.json`, translate, add the code to
+  `LOCALES` in `app.js` and `tray.py` (and to the `--lang` choices in `launcher.py` / `cli.py`).
+  No other code changes are needed; the completeness test enforces parity.
+
 ## 5. Key design decisions
 
 | Decision | Why |
@@ -293,12 +336,17 @@ down the controller (stopping the effect thread and closing the device).
 | Strict state validation & JSON profiles | malformed requests or edited files cannot silently put the mouse in an unknown state |
 | Buttons/macros excluded | button remapping is implemented in Engine's Windows driver, not in the HID firmware; a Linux remapper is a separate project with real risk (losing mouse control); documented as an explicit non-goal |
 | Deb + release automation | user-facing Linux deliverable: `sims4-mousectl_<ver>_all.deb` installs both commands, udev rule, desktop entry and docs; Git tags build and publish release assets automatically |
+| JSON locale files shared by Web UI and tray | one translation per language, no gettext compilation or build step, testable for key/placeholder parity, easy for contributors to add languages |
 
 ## 6. Version history
 
 * **1.0.0** (2026-12-26) – CLI + library, udev rule, installer, protocol documentation,
   60 unit tests; published to GitHub and Gitee.
 * **1.0.1 / main fix** – CI smoke-test argument order and Python matrix (3.10–3.13).
+* **1.3.0** (2026-12-27) – internationalisation: English / 简体中文 / 繁體中文 / 日本語 for the
+  web panel and tray menu, auto-detection, title-bar language switcher, `?lang=` URL parameter
+  and `--lang` launcher option, localized desktop/autostart entries, shared locale JSON files,
+  locale completeness tests (104 unit tests, 42-check UI smoke test).
 * **1.2.0** (2026-12-27) – resident system-tray icon (`sims4-mouse-tray`, GTK3 + Ayatana
   AppIndicator) with quick lighting actions, status, Start on Login and Quit; two application
   menu entries; single-instance URL reuse; interpreter hand-over; tray helper tests (100 unit
