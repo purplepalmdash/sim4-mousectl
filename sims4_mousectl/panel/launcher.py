@@ -57,6 +57,12 @@ def build_parser(prog: str = PROG, tray_default: bool = False) -> argparse.Argum
         action="store_true",
         help="start a new server even if a tray instance is already running",
     )
+    parser.add_argument(
+        "--lang",
+        choices=["en", "zh-CN", "zh-TW", "ja"],
+        metavar="CODE",
+        help="interface language: en, zh-CN, zh-TW or ja (default: system/browser locale)",
+    )
     parser.add_argument("--version", action="version", version=f"{prog} {__version__}")
     return parser
 
@@ -113,6 +119,12 @@ def _reexec_with_gi(python: str, raw_argv: List[str], entry_name: str) -> None:
 # --------------------------------------------------------------------------- main
 
 
+def _with_lang(url: str, lang: Optional[str]) -> str:
+    if not lang:
+        return url
+    return f"{url}{'&' if '?' in url else '?'}lang={lang}"
+
+
 def _run(raw_argv: List[str], prog: str, tray_default: bool) -> int:
     args = build_parser(prog=prog, tray_default=tray_default).parse_args(raw_argv)
     entry_name = "main_tray" if tray_default else "main"
@@ -137,9 +149,9 @@ def _run(raw_argv: List[str], prog: str, tray_default: bool) -> int:
             print(f"{prog}: a tray instance is already running — {existing}", flush=True)
             if args.tray:
                 if args.open and not args.no_browser:
-                    webbrowser.open(existing)
+                    webbrowser.open(_with_lang(existing, args.lang))
             elif not args.no_browser:
-                webbrowser.open(existing)
+                webbrowser.open(_with_lang(existing, args.lang))
             return 0
 
     controller = PanelController(dry_run=args.dry_run, config_path=args.config)
@@ -166,7 +178,10 @@ def _run(raw_argv: List[str], prog: str, tray_default: bool) -> int:
 
     if args.tray:
         try:
-            return tray_helpers.run_tray(controller, httpd, url, open_browser=should_open)
+            return tray_helpers.run_tray(
+                controller, httpd, url, open_browser=should_open, lang=args.lang,
+                advertise=can_reuse,
+            )
         except tray_helpers.TrayUnavailable as exc:
             print(f"{prog}: system tray unavailable ({exc}); falling back to a browser panel", file=sys.stderr, flush=True)
             should_open = not args.no_browser
@@ -177,7 +192,7 @@ def _run(raw_argv: List[str], prog: str, tray_default: bool) -> int:
     print("  press Ctrl-C to stop the panel", flush=True)
     if should_open:
         try:
-            webbrowser.open(url)
+            webbrowser.open(_with_lang(url, args.lang))
         except Exception:  # pragma: no cover - best effort
             pass
     try:

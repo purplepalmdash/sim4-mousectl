@@ -1,0 +1,147 @@
+{
+  "meta": { "name": "English" },
+  "titlebar": {
+    "app": "SIMS 4 MOUSE PANEL",
+    "sub": "Lighting · CPI · Polling",
+    "page_title": "The Sims 4 Mouse Config",
+    "language_aria": "Language"
+  },
+  "sidebar": {
+    "title": "CONFIGURATIONS",
+    "new": "NEW",
+    "custom_name": "Custom",
+    "new_prompt": "Name for the new profile:",
+    "delete_title": "Delete profile",
+    "delete_aria": "Delete profile {name}",
+    "delete_confirm": "Delete profile “{name}”?"
+  },
+  "device": {
+    "connecting": "connecting…",
+    "connected": "Connected",
+    "connected_dry": "Connected (dry-run)",
+    "fw": "fw {fw}",
+    "offline": "Device offline"
+  },
+  "actions": {
+    "title": "ACTIONS",
+    "button": "Button {n}",
+    "left_click": "Left click",
+    "right_click": "Right click",
+    "middle_click": "Middle click",
+    "back": "Back",
+    "forward": "Forward",
+    "note_html": "Buttons are fixed in this mouse's HID firmware. Remapping is an OS input-layer job (<code>input-remapper</code>, desktop settings); this panel controls lighting, CPI and polling rate."
+  },
+  "stage": {
+    "top": "TOP",
+    "left": "LEFT",
+    "top_view_aria": "Top view of the mouse",
+    "side_view_aria": "Side view of the mouse",
+    "note": "Click the LED chip or the glowing scroll-wheel / plumbob to edit the lighting.",
+    "open_led_title": "Open lighting settings",
+    "open_led_aria": "Open LED lighting settings",
+    "led_chip": "LED"
+  },
+  "cpi": {
+    "title": "SENSITIVITY 1",
+    "thin": "(CPI)",
+    "tooltip": "Four CPI steps: 400 / 800 / 1200 / 1600. Click the ring or use the arrows.",
+    "prev_aria": "Lower CPI",
+    "next_aria": "Raise CPI",
+    "gauge_aria": "CPI sensitivity",
+    "valuetext": "{dpi} DPI"
+  },
+  "polling": {
+    "title": "POLLING RATE",
+    "tooltip": "USB report rate: 125 / 250 / 500 Hz. The mouse is a full-speed HID device, so 500 Hz is the ceiling.",
+    "slider_aria": "Polling rate",
+    "valuetext": "{hz} Hz"
+  },
+  "bar": {
+    "configs": "CONFIGS",
+    "live_on": "LIVE PREVIEW ON",
+    "live_off": "LIVE PREVIEW OFF",
+    "revert": "REVERT",
+    "save": "SAVE",
+    "reconnect": "RECONNECT"
+  },
+  "status": {
+    "staged": "Live preview off · changes are staged until SAVE",
+    "streaming": "Streaming colour shift · 10 fps",
+    "live_off": "Live preview off",
+    "offline_error": "Offline: {error}",
+    "offline": "Device offline"
+  },
+  "effect": { "steady": "STEADY", "colorshift": "COLOR SHIFT", "off": "OFF" },
+  "brightness": { "low": "LOW", "medium": "MEDIUM", "high": "HIGH" },
+  "presets": {
+    "aurora": { "label": "Aurora", "summary": "magenta -> yellow -> cyan -> magenta" },
+    "ember": { "label": "Ember", "summary": "orange <-> yellow (fire-like glow)" },
+    "ocean": { "label": "Ocean", "summary": "sky blue -> violet -> cyan" },
+    "spectrum": { "label": "Spectrum", "summary": "rainbow pulse with black gaps between colors" },
+    "custom": { "label": "Custom", "summary": "your own colour stops" }
+  },
+  "led": {
+    "eyebrow": "ONE RGB ZONE",
+    "title": "Lighting",
+    "close_aria": "Close lighting dialog",
+    "sv_aria": "Saturation and brightness",
+    "hue_aria": "Hue",
+    "red_aria": "Red",
+    "green_aria": "Green",
+    "blue_aria": "Blue",
+    "hex_aria": "Hex colour",
+    "current_title": "Current colour",
+    "recent": "RECENT",
+    "recent_use_aria": "Use recent colour {hex}",
+    "stop_label": "STOP {n}",
+    "stop_aria": "Custom gradient colour {n}",
+    "brightness_title": "BRIGHTNESS",
+    "brightness_hint": "software-scaled",
+    "brightness_hint_title": "The firmware has no brightness command; the panel scales the RGB values it sends (LOW 35% / MEDIUM 65% / HIGH 100%).",
+    "brightness_group_aria": "Brightness",
+    "effect_title": "EFFECT",
+    "effect_group_aria": "Lighting effect",
+    "effect_hint_steady": "Steady colour: the LED holds the colour above.",
+    "effect_hint_colorshift": "Colour Shift is streamed to the mouse at 10 frames per second while this panel is open.",
+    "effect_hint_off": "The LED is switched off.",
+    "shift_title": "COLOR SHIFT PRESETS",
+    "shift_hint": "10 fps stream",
+    "shift_hint_title": "Colour-shift animations are streamed by the host at 10 frames per second, exactly like SteelSeries Engine. They run while this panel is open.",
+    "picker_disabled_cs": "The colour picker is disabled while a Color Shift preset is active.",
+    "picker_disabled_off": "The LED is off — choose Steady or Color Shift to pick a colour.",
+    "picker_hint_steady": "Pick a colour for the Steady effect. Brightness scales the RGB values in software.",
+    "footer_html": "Changes apply live when Live Preview is ON. <b>SAVE</b> writes the current colour to the mouse flash; animations keep running only while this panel is open.",
+    "done": "DONE"
+  },
+  "toast": {
+    "bad_color": "Enter a colour as RRGGBB or RGB",
+    "live_on": "Live preview on",
+    "live_off": "Live preview off",
+    "saved": "Saved to mouse flash",
+    "save_offline": "Device offline - could not write to flash",
+    "reverted": "Reverted to the last saved settings",
+    "reconnected": "Reconnected",
+    "still_offline": "Still offline: {error}",
+    "profile_selected": "Profile: {name}",
+    "profile_created": "Created profile: {name}",
+    "profile_deleted": "Profile deleted",
+    "error": "Error: {message}"
+  },
+  "tray": {
+    "title": "Sims 4 Mouse Panel",
+    "open": "Open Control Panel",
+    "quick": "Quick Lighting",
+    "quick_red": "Steady Red",
+    "quick_sims": "Steady Sims Green",
+    "quick_blue": "Steady Blue",
+    "quick_preset": "Color Shift: {name}",
+    "quick_off": "LED Off",
+    "autostart": "Start on Login",
+    "quit": "Quit",
+    "connected": "Connected",
+    "fw": "fw {fw}",
+    "dry_run": "(dry-run)",
+    "offline": "Device offline"
+  }
+}

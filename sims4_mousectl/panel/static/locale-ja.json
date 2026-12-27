@@ -1,0 +1,147 @@
+{
+  "meta": { "name": "日本語" },
+  "titlebar": {
+    "app": "SIMS 4 マウスパネル",
+    "sub": "ライティング · CPI · ポーリングレート",
+    "page_title": "The Sims 4 マウス設定",
+    "language_aria": "言語"
+  },
+  "sidebar": {
+    "title": "プロファイル",
+    "new": "新規",
+    "custom_name": "カスタム",
+    "new_prompt": "新しいプロファイルの名前:",
+    "delete_title": "プロファイルを削除",
+    "delete_aria": "プロファイル {name} を削除",
+    "delete_confirm": "プロファイル「{name}」を削除しますか？"
+  },
+  "device": {
+    "connecting": "接続中…",
+    "connected": "接続済み",
+    "connected_dry": "接続済み（ドライラン）",
+    "fw": "fw {fw}",
+    "offline": "デバイスはオフライン"
+  },
+  "actions": {
+    "title": "アクション",
+    "button": "ボタン {n}",
+    "left_click": "左クリック",
+    "right_click": "右クリック",
+    "middle_click": "中クリック",
+    "back": "戻る",
+    "forward": "進む",
+    "note_html": "ボタンの割り当てはこのマウスの HID ファームウェアに固定されています。再割り当ては OS の入力層で行うもの（<code>input-remapper</code> やデスクトップの入力設定）です。このパネルはライティング、CPI、ポーリングレートを管理します。"
+  },
+  "stage": {
+    "top": "上面",
+    "left": "側面",
+    "top_view_aria": "マウスの上面図",
+    "side_view_aria": "マウスの側面図",
+    "note": "LED ラベル、または光るスクロールホイール / Plumbob をクリックするとライティングを編集できます。",
+    "open_led_title": "ライティング設定を開く",
+    "open_led_aria": "LED ライティング設定を開く",
+    "led_chip": "LED"
+  },
+  "cpi": {
+    "title": "感度 1",
+    "thin": "(CPI)",
+    "tooltip": "4 段階の CPI: 400 / 800 / 1200 / 1600。リングをクリックするか矢印で切り替えます。",
+    "prev_aria": "CPI を下げる",
+    "next_aria": "CPI を上げる",
+    "gauge_aria": "CPI 感度",
+    "valuetext": "{dpi} DPI"
+  },
+  "polling": {
+    "title": "ポーリングレート",
+    "tooltip": "USB レポートレート: 125 / 250 / 500 Hz。このマウスはフルスピード HID デバイスのため上限は 500 Hz です。",
+    "slider_aria": "ポーリングレート",
+    "valuetext": "{hz} Hz"
+  },
+  "bar": {
+    "configs": "設定",
+    "live_on": "ライブプレビュー オン",
+    "live_off": "ライブプレビュー オフ",
+    "revert": "元に戻す",
+    "save": "保存",
+    "reconnect": "再接続"
+  },
+  "status": {
+    "staged": "ライブプレビュー オフ · 変更は「保存」まで反映されません",
+    "streaming": "カラーシフトを配信中 · 10 fps",
+    "live_off": "ライブプレビュー オフ",
+    "offline_error": "オフライン: {error}",
+    "offline": "デバイスはオフライン"
+  },
+  "effect": { "steady": "常時点灯", "colorshift": "カラーシフト", "off": "消灯" },
+  "brightness": { "low": "低", "medium": "中", "high": "高" },
+  "presets": {
+    "aurora": { "label": "オーロラ", "summary": "マゼンタ → 黄 → シアン → マゼンタ" },
+    "ember": { "label": "エンバー", "summary": "オレンジ ↔ 黄（炎のような光）" },
+    "ocean": { "label": "オーシャン", "summary": "スカイブルー → バイオレット → シアン" },
+    "spectrum": { "label": "スペクトラム", "summary": "黒い間隔を挟むレインボーパルス" },
+    "custom": { "label": "カスタム", "summary": "独自のカラーストップ" }
+  },
+  "led": {
+    "eyebrow": "1 つの RGB ゾーン",
+    "title": "ライティング",
+    "close_aria": "ライティングダイアログを閉じる",
+    "sv_aria": "彩度と明度",
+    "hue_aria": "色相",
+    "red_aria": "赤",
+    "green_aria": "緑",
+    "blue_aria": "青",
+    "hex_aria": "16 進カラー",
+    "current_title": "現在の色",
+    "recent": "履歴",
+    "recent_use_aria": "最近の色 {hex} を使う",
+    "stop_label": "ストップ {n}",
+    "stop_aria": "カスタムグラデーションの色 {n}",
+    "brightness_title": "明るさ",
+    "brightness_hint": "ソフトウェア補正",
+    "brightness_hint_title": "ファームウェアには明るさのコマンドがありません。パネルが送信する RGB 値をスケールします（低 35% / 中 65% / 高 100%）。",
+    "brightness_group_aria": "明るさ",
+    "effect_title": "エフェクト",
+    "effect_group_aria": "ライティングエフェクト",
+    "effect_hint_steady": "常時点灯: LED は上の色を保ちます。",
+    "effect_hint_colorshift": "カラーシフトはこのパネルを開いている間、毎秒 10 フレームでマウスに配信されます。",
+    "effect_hint_off": "LED は消灯しています。",
+    "shift_title": "カラーシフト プリセット",
+    "shift_hint": "10 fps 配信",
+    "shift_hint_title": "カラーシフトのアニメーションは SteelSeries Engine と同じく、ホストから毎秒 10 フレームで配信されます。このパネルを開いている間だけ動作します。",
+    "picker_disabled_cs": "カラーシフト プリセットの有効中はカラーピッカーを使用できません。",
+    "picker_disabled_off": "LED は消灯しています。色を選ぶには「常時点灯」か「カラーシフト」を選択してください。",
+    "picker_hint_steady": "常時点灯の色を選択します。明るさは RGB 値をソフトウェア的にスケールします。",
+    "footer_html": "ライブプレビューがオンのとき、変更はすぐに反映されます。<b>保存</b> は現在の色をマウスのフラッシュに書き込みます。アニメーションはこのパネルを開いている間だけ続きます。",
+    "done": "完了"
+  },
+  "toast": {
+    "bad_color": "色は RRGGBB または RGB 形式で入力してください",
+    "live_on": "ライブプレビュー オン",
+    "live_off": "ライブプレビュー オフ",
+    "saved": "マウスのフラッシュに保存しました",
+    "save_offline": "デバイスがオフラインのため保存できません",
+    "reverted": "最後に保存した設定に戻しました",
+    "reconnected": "再接続しました",
+    "still_offline": "オフラインのままです: {error}",
+    "profile_selected": "プロファイル: {name}",
+    "profile_created": "プロファイルを作成しました: {name}",
+    "profile_deleted": "プロファイルを削除しました",
+    "error": "エラー: {message}"
+  },
+  "tray": {
+    "title": "Sims 4 マウスパネル",
+    "open": "コントロールパネルを開く",
+    "quick": "クイックライティング",
+    "quick_red": "赤で常時点灯",
+    "quick_sims": "Sims グリーンで常時点灯",
+    "quick_blue": "青で常時点灯",
+    "quick_preset": "カラーシフト: {name}",
+    "quick_off": "LED を消灯",
+    "autostart": "ログイン時に起動",
+    "quit": "終了",
+    "connected": "接続済み",
+    "fw": "fw {fw}",
+    "dry_run": "（ドライラン）",
+    "offline": "デバイスはオフライン"
+  }
+}

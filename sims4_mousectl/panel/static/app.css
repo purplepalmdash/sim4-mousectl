@@ -71,7 +71,23 @@ code { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; }
 .title-app { font-size: 12px; font-weight: 700; letter-spacing: 1.8px; color: #e6e8ea; }
 .title-sub { font-size: 10px; color: #777b80; letter-spacing: .6px; text-transform: uppercase; }
 
-.window-dots { margin-left: auto; display: flex; gap: 7px; }
+.title-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+
+.lang-wrap { display: flex; align-items: center; gap: 6px; color: #8d9196; }
+.lang-wrap select {
+  appearance: none; -webkit-appearance: none; background-color: #1b1d20; color: #cfd2d5;
+  border: 1px solid #3b3e42; border-radius: 2px; padding: 4px 22px 4px 8px; font-size: 11px;
+  letter-spacing: .3px; cursor: pointer; outline: none;
+  background-image: linear-gradient(45deg, transparent 50%, #8d9196 50%),
+                    linear-gradient(135deg, #8d9196 50%, transparent 50%);
+  background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%;
+  background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;
+}
+.lang-wrap select:hover { border-color: #5d6166; color: #fff; }
+.lang-wrap select:focus-visible { border-color: var(--orange); color: #fff; }
+.lang-wrap option { background: #1b1d20; color: #cfd2d5; }
+
+.window-dots { display: flex; gap: 7px; }
 .window-dots i { width: 9px; height: 9px; border-radius: 50%; background: #33363a; display: block; }
 .window-dots i:last-child { background: #5a3a2a; }
 
@@ -434,5 +450,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--orange); ou
   .widgets { grid-template-columns: 1fr; }
   .modal-body { grid-template-columns: 1fr; }
   .title-sub, .window-dots { display: none; }
+  .title-center { position: static; transform: none; margin-left: 10px; }
+  .titlebar { flex-wrap: nowrap; }
   .status-text { display: none; }
 }

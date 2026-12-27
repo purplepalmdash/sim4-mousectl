@@ -331,6 +331,11 @@ class LauncherTests(unittest.TestCase):
         tray_open = build_parser(prog="sims4-mouse-tray", tray_default=True).parse_args(["--open", "--dry-run"])
         self.assertTrue(tray_open.open)
         self.assertTrue(tray_open.dry_run)
+        self.assertIsNone(panel.lang)
+        localized = build_parser(tray_default=True).parse_args(["--lang", "zh-TW"])
+        self.assertEqual(localized.lang, "zh-TW")
+        with self.assertRaises(SystemExit):
+            build_parser().parse_args(["--lang", "klingon"])
 
     def test_cli_gui_passes_tray_flags(self):
         from sims4_mousectl import cli
@@ -342,11 +347,11 @@ class LauncherTests(unittest.TestCase):
         original = launcher_mod.main
         launcher_mod.main = fake_panel_main
         try:
-            args = cli.build_parser().parse_args(["gui", "--tray", "--open", "--port", "9001"])
+            args = cli.build_parser().parse_args(["gui", "--tray", "--open", "--lang", "ja", "--port", "9001"])
             self.assertEqual(cli.cmd_gui(args), 0)
         finally:
             launcher_mod.main = original
-        self.assertEqual(captured["argv"], ["--tray", "--open", "--port", "9001"])
+        self.assertEqual(captured["argv"], ["--tray", "--open", "--lang", "ja", "--port", "9001"])
 
     def test_default_config_path_uses_xdg(self):
         from sims4_mousectl.panel.controller import default_config_path
@@ -377,6 +382,8 @@ class TrayHelperTests(unittest.TestCase):
         text = path.read_text(encoding="utf-8")
         self.assertIn("[Desktop Entry]", text)
         self.assertIn("Name=Sims 4 Mouse Tray", text)
+        self.assertIn("Name[zh_CN]=模拟人生4 鼠标托盘", text)
+        self.assertIn("Name[zh_TW]=模擬市民4 滑鼠托盤", text)
         self.assertIn("X-GNOME-Autostart-enabled=true", text)
         exec_line = next(line for line in text.splitlines() if line.startswith("Exec="))
         self.assertIn("sims4-mouse-tray", exec_line)
@@ -427,11 +434,94 @@ class TrayHelperTests(unittest.TestCase):
 
     def test_quick_actions_cover_key_states(self):
         from sims4_mousectl.panel import tray
-        labels = dict(tray.QUICK_ACTIONS)
-        self.assertEqual(labels["LED Off"], {"effect": "off"})
-        self.assertEqual(labels["Color Shift: Spectrum"], {"effect": "colorshift", "preset": "spectrum"})
-        self.assertEqual(labels["Steady Red"]["color"], [255, 0, 0])
-        self.assertIn("Color Shift: Aurora", labels)
+        patches = [patch for _key, _vars, patch in tray.QUICK_ACTIONS]
+        self.assertIn({"effect": "off"}, patches)
+        presets = [variables["preset"] for key, variables, _patch in tray.QUICK_ACTIONS
+                   if key == "tray.quick_preset"]
+        self.assertEqual(presets, ["aurora", "ember", "ocean", "spectrum"])
+        self.assertIn({"effect": "steady", "color": [255, 0, 0]}, patches)
+        self.assertEqual(len(tray.QUICK_ACTIONS), 8)
+
+    def test_normalize_locale(self):
+        from sims4_mousectl.panel import tray
+        cases = {
+            "zh_CN.UTF-8": "zh-CN", "zh-CN": "zh-CN", "zh_SG": "zh-CN", "zh": "zh-CN",
+            "zh_TW.UTF-8": "zh-TW", "zh_HK": "zh-TW", "zh_Hant": "zh-TW", "zh-TW": "zh-TW",
+            "ja_JP.UTF-8": "ja", "ja": "ja",
+            "en_US.UTF-8": "en", "C": None, "POSIX": None, "de_DE.UTF-8": None, "": None, None: None,
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(tray.normalize_locale(raw), expected)
+
+    def test_detect_locale_and_translator(self):
+        from sims4_mousectl.panel import tray
+        with mock.patch.dict(os.environ, {"LANGUAGE": "", "LC_ALL": "", "LC_MESSAGES": "", "LANG": "zh_CN.UTF-8"}):
+            self.assertEqual(tray.detect_locale(), "zh-CN")
+            tr = tray.make_translator()
+            self.assertEqual(tr.locale, "zh-CN")
+            self.assertEqual(tr("tray.open"), "打开控制面板")
+            self.assertEqual(tr("tray.fw", {"fw": "1.50"}), "固件 1.50")
+            self.assertEqual(tr("tray.quick_red"), "红色常亮")
+            self.assertEqual(tray.quick_action_label(tr, "tray.quick_preset", {"preset": "aurora"}),
+                             "色彩渐变：极光")
+            self.assertEqual(tr("presets.ember.label"), "余烬")
+            self.assertEqual(tr("nope.missing"), "nope.missing")
+        with mock.patch.dict(os.environ, {"LANGUAGE": "zh_TW:en_US", "LC_ALL": "", "LC_MESSAGES": "", "LANG": "en_US.UTF-8"}):
+            self.assertEqual(tray.detect_locale(), "zh-TW")
+            tr = tray.make_translator()
+            self.assertEqual(tr("tray.open"), "開啟控制台面板")
+            self.assertEqual(tr("bar.live_on"), "即時預覽 開")
+        with mock.patch.dict(os.environ, {"LANGUAGE": "", "LC_ALL": "", "LC_MESSAGES": "", "LANG": "ja_JP.UTF-8"}):
+            self.assertEqual(tray.make_translator()("tray.quit"), "終了")
+        with mock.patch.dict(os.environ, {"LANGUAGE": "", "LC_ALL": "", "LC_MESSAGES": "", "LANG": "de_DE.UTF-8"}):
+            tr = tray.make_translator()
+            self.assertEqual(tr.locale, "en")
+            self.assertEqual(tr("tray.open"), "Open Control Panel")
+        tr_override = tray.make_translator("zh-CN")
+        self.assertEqual(tr_override.locale, "zh-CN")
+        with mock.patch.dict(os.environ, {"LANGUAGE": "", "LC_ALL": "", "LC_MESSAGES": "", "LANG": "C"}):
+            self.assertEqual(tray.make_translator("bogus").locale, "en")
+
+    def test_locale_files_are_complete_and_consistent(self):
+        from sims4_mousectl.panel import tray
+        import re
+        base = tray.load_locale("en")
+        self.assertEqual(base["meta"]["name"], "English")
+
+        def flatten(data, prefix=""):
+            out = {}
+            for key, value in data.items():
+                name = f"{prefix}{key}"
+                if isinstance(value, dict):
+                    out.update(flatten(value, name + "."))
+                else:
+                    out[name] = value
+            return out
+
+        en_flat = flatten(base)
+        for code in tray.LOCALES:
+            with self.subTest(code=code):
+                data = tray.load_locale(code)
+                self.assertTrue(data, f"missing locale {code}")
+                flat = flatten(data)
+                self.assertEqual(set(flat), set(en_flat), f"key mismatch in locale {code}")
+                for key, value in flat.items():
+                    self.assertIsInstance(value, str)
+                    self.assertTrue(value.strip(), f"empty value {code}:{key}")
+                    placeholders = set(re.findall(r"{(\w+)}", value))
+                    english_placeholders = set(re.findall(r"{(\w+)}", en_flat[key]))
+                    self.assertEqual(placeholders, english_placeholders, f"placeholder mismatch {code}:{key}")
+
+    def test_tray_locale_fallback_for_missing_translation(self):
+        from sims4_mousectl.panel import tray
+        tr = tray.make_translator("zh-CN")
+        # a key missing from the locale file falls back to English, then to the key itself
+        self.assertEqual(tr("this.key.does.not.exist"), "this.key.does.not.exist")
+        self.assertEqual(tray.normalize_locale("zh_TW"), "zh-TW")
+        self.assertEqual(tray._add_lang("http://127.0.0.1:1/", "zh-CN"),
+                         "http://127.0.0.1:1/?lang=zh-CN")
+        self.assertEqual(tray._add_lang("http://127.0.0.1:1/?x=1", None), "http://127.0.0.1:1/?x=1")
 
     def test_icon_dir_contains_icon(self):
         from sims4_mousectl.panel import tray
@@ -488,6 +578,12 @@ class ServerTests(unittest.TestCase):
         self.assertGreater(len(raw), 1000)
         status, _, _ = self.request("GET", "/static/app.css", token=False)
         self.assertEqual(status, 200)
+        for code, needle in (("en", "Open Control Panel"), ("zh-CN", "打开控制面板"),
+                             ("zh-TW", "開啟控制台面板"), ("ja", "コントロールパネルを開く")):
+            status, ctype, raw = self.request("GET", f"/static/locale-{code}.json", token=False)
+            self.assertEqual(status, 200, code)
+            self.assertIn("application/json", ctype)
+            self.assertIn(needle, json.loads(raw)["tray"]["open"])
         for bad in ("/static/../server.py", "/static/nope.js", "/nope", "/static/%2e%2e%2fserver.py"):
             status, _, _ = self.request("GET", bad, token=False)
             self.assertEqual(status, 404, bad)

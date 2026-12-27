@@ -19,48 +19,54 @@
       </svg>
       <span>sims4-mouse-panel</span>
     </div>
-    <div class="title-center"><span class="title-app">SIMS 4 MOUSE PANEL</span><span class="title-sub">Lighting · CPI · Polling</span></div>
-    <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="title-center"><span class="title-app" data-i18n="titlebar.app">SIMS 4 MOUSE PANEL</span><span class="title-sub" data-i18n="titlebar.sub">Lighting · CPI · Polling</span></div>
+    <div class="title-right">
+      <label class="lang-wrap" title="Language" data-i18n-title="titlebar.language_aria">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4.1 5.6 4.1 9s-1.4 6.4-4.1 9c-2.7-2.6-4.1-5.6-4.1-9S9.3 5.6 12 3z"/></svg>
+        <select id="langSelect" aria-label="Language" data-i18n-aria="titlebar.language_aria"></select>
+      </label>
+      <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
   </header>
 
   <div class="body">
     <aside class="sidebar" id="sidebar" aria-label="Profiles">
-      <div class="sidebar-title">CONFIGURATIONS</div>
+      <div class="sidebar-title" data-i18n="sidebar.title">CONFIGURATIONS</div>
       <ul class="profile-list" id="profileList"></ul>
-      <button class="new-profile" id="newProfileBtn" type="button"><span class="plus">＋</span> NEW</button>
+      <button class="new-profile" id="newProfileBtn" type="button"><span class="plus">＋</span> <span data-i18n="sidebar.new">NEW</span></button>
     </aside>
 
     <main class="workspace">
       <div class="workspace-head">
         <h1 id="configHeading">THE SIMS 4 CONFIG</h1>
         <div class="head-right">
-          <span class="device-pill" id="devicePill"><span class="status-dot" id="statusDot"></span><span id="deviceText">connecting…</span></span>
+          <span class="device-pill" id="devicePill"><span class="status-dot" id="statusDot"></span><span id="deviceText" data-i18n="device.connecting">connecting…</span></span>
         </div>
       </div>
 
       <div class="columns">
         <section class="actions" aria-label="Button actions">
-          <h2 class="section-title">ACTIONS</h2>
+          <h2 class="section-title" data-i18n="actions.title">ACTIONS</h2>
           <ul class="action-list" id="actionList">
-            <li><button type="button" class="action-row" data-target="b1"><span>Button 1</span><span class="action-sub">Left click</span></button></li>
-            <li><button type="button" class="action-row" data-target="b2"><span>Button 2</span><span class="action-sub">Right click</span></button></li>
-            <li><button type="button" class="action-row" data-target="b3"><span>Button 3</span><span class="action-sub">Middle click</span></button></li>
-            <li><button type="button" class="action-row" data-target="b4"><span>Button 4</span><span class="action-sub">Back</span></button></li>
-            <li><button type="button" class="action-row" data-target="b5"><span>Button 5</span><span class="action-sub">Forward</span></button></li>
+            <li><button type="button" class="action-row" data-target="b1"><span data-i18n="actions.button" data-i18n-vars='{"n":1}'>Button 1</span><span class="action-sub" data-i18n="actions.left_click">Left click</span></button></li>
+            <li><button type="button" class="action-row" data-target="b2"><span data-i18n="actions.button" data-i18n-vars='{"n":2}'>Button 2</span><span class="action-sub" data-i18n="actions.right_click">Right click</span></button></li>
+            <li><button type="button" class="action-row" data-target="b3"><span data-i18n="actions.button" data-i18n-vars='{"n":3}'>Button 3</span><span class="action-sub" data-i18n="actions.middle_click">Middle click</span></button></li>
+            <li><button type="button" class="action-row" data-target="b4"><span data-i18n="actions.button" data-i18n-vars='{"n":4}'>Button 4</span><span class="action-sub" data-i18n="actions.back">Back</span></button></li>
+            <li><button type="button" class="action-row" data-target="b5"><span data-i18n="actions.button" data-i18n-vars='{"n":5}'>Button 5</span><span class="action-sub" data-i18n="actions.forward">Forward</span></button></li>
           </ul>
-          <p class="actions-note">Buttons are fixed in this mouse's HID firmware. Remapping is an OS input-layer job
+          <p class="actions-note" data-i18n-html="actions.note_html">Buttons are fixed in this mouse's HID firmware. Remapping is an OS input-layer job
             (<code>input-remapper</code>, desktop settings); this panel controls lighting, CPI and polling rate.</p>
         </section>
 
         <section class="stage" id="stage" aria-label="Mouse configuration">
           <div class="view-toggle" role="group" aria-label="Mouse view">
-            <button type="button" class="view-btn active" data-view="top">TOP</button>
-            <button type="button" class="view-btn" data-view="left">LEFT</button>
+            <button type="button" class="view-btn active" data-view="top" data-i18n="stage.top">TOP</button>
+            <button type="button" class="view-btn" data-view="left" data-i18n="stage.left">LEFT</button>
           </div>
 
           <div class="mouse-wrap" id="mouseWrap">
             <!-- ============ TOP VIEW ============ -->
-            <svg class="mouse-svg view-top" viewBox="0 0 440 420" role="img" aria-label="Top view of the mouse">
+            <svg class="mouse-svg view-top" viewBox="0 0 440 420" role="img" aria-label="Top view of the mouse" data-i18n-aria="stage.top_view_aria">
               <defs>
                 <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0" stop-color="#f4f5f6"/><stop offset=".45" stop-color="#e6e7e9"/>
@@ -113,8 +119,8 @@
                 <path d="M222 122 L252 170 L222 226 L192 170 Z" fill="none" stroke="var(--led)" stroke-width="1.5" opacity=".9"/>
               </g>
               <!-- invisible click target over the LED -->
-              <path class="led-hotspot" d="M180 110 h84 v126 h-84 Z" fill="transparent" data-open-led="1" role="button" tabindex="0" aria-label="Open LED lighting settings">
-                <title>Open lighting settings</title>
+              <path class="led-hotspot" d="M180 110 h84 v126 h-84 Z" fill="transparent" data-open-led="1" role="button" tabindex="0" aria-label="Open LED lighting settings" data-i18n-aria="stage.open_led_aria">
+                <title data-i18n="stage.open_led_title">Open lighting settings</title>
               </path>
 
               <!-- hotspots -->
@@ -123,13 +129,13 @@
               <g class="hotspot" data-target="b2"><rect x="372" y="96" width="46" height="24" rx="2"/><text x="395" y="111" text-anchor="middle">B2</text><line x1="372" y1="108" x2="300" y2="108"/><circle cx="300" cy="108" r="2.5"/></g>
               <g class="hotspot" data-target="b5"><rect x="22" y="206" width="46" height="24" rx="2"/><text x="45" y="221" text-anchor="middle">B5</text><line x1="68" y1="218" x2="116" y2="222"/><circle cx="116" cy="222" r="2.5"/></g>
               <g class="hotspot" data-target="b4"><rect x="22" y="272" width="46" height="24" rx="2"/><text x="45" y="287" text-anchor="middle">B4</text><line x1="68" y1="284" x2="120" y2="290"/><circle cx="120" cy="290" r="2.5"/></g>
-              <g class="hotspot hotspot-led clickable" data-open-led="1" role="button" tabindex="0" aria-label="Open LED lighting settings">
-                <rect x="364" y="200" width="58" height="28" rx="2" class="label"/><rect x="372" y="207" width="10" height="14" rx="1.5" class="led-swatch"/><text x="397" y="219" text-anchor="middle">LED</text><line x1="364" y1="214" x2="258" y2="190"/><circle cx="258" cy="190" r="2.5"/>
+              <g class="hotspot hotspot-led clickable" data-open-led="1" role="button" tabindex="0" aria-label="Open LED lighting settings" data-i18n-aria="stage.open_led_aria">
+                <rect x="364" y="200" width="58" height="28" rx="2" class="label"/><rect x="372" y="207" width="10" height="14" rx="1.5" class="led-swatch"/><text x="397" y="219" text-anchor="middle" data-i18n="stage.led_chip">LED</text><line x1="364" y1="214" x2="258" y2="190"/><circle cx="258" cy="190" r="2.5"/>
               </g>
             </svg>
 
             <!-- ============ LEFT (SIDE) VIEW ============ -->
-            <svg class="mouse-svg view-left" viewBox="0 0 440 420" role="img" aria-label="Side view of the mouse">
+            <svg class="mouse-svg view-left" viewBox="0 0 440 420" role="img" aria-label="Side view of the mouse" data-i18n-aria="stage.side_view_aria">
               <defs>
                 <linearGradient id="bodyGradS" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0" stop-color="#f4f5f6"/><stop offset=".45" stop-color="#e6e7e9"/>
@@ -170,31 +176,31 @@
                 <path d="M322 146 L300 184 L322 226 Z" fill="var(--led)" opacity=".85" filter="url(#ledGlowS)"/>
                 <path d="M322 168 L333 184 L322 203 L311 184 Z" fill="var(--led)" opacity=".95"/>
               </g>
-              <path class="led-hotspot" d="M296 140 h54 v92 h-54 Z" fill="transparent" data-open-led="1" role="button" tabindex="0" aria-label="Open LED lighting settings"><title>Open lighting settings</title></path>
+              <path class="led-hotspot" d="M296 140 h54 v92 h-54 Z" fill="transparent" data-open-led="1" role="button" tabindex="0" aria-label="Open LED lighting settings"><title data-i18n="stage.open_led_title">Open lighting settings</title></path>
 
               <!-- hotspots -->
               <g class="hotspot" data-target="b5"><rect x="22" y="176" width="46" height="24" rx="2"/><text x="45" y="191" text-anchor="middle">B5</text><line x1="68" y1="188" x2="176" y2="196"/><circle cx="176" cy="196" r="2.5"/></g>
               <g class="hotspot" data-target="b4"><rect x="22" y="256" width="46" height="24" rx="2"/><text x="45" y="271" text-anchor="middle">B4</text><line x1="68" y1="268" x2="168" y2="270"/><circle cx="168" cy="270" r="2.5"/></g>
               <g class="hotspot" data-target="b3"><rect x="196" y="8" width="46" height="24" rx="2"/><text x="219" y="23" text-anchor="middle">B3</text><line x1="230" y1="32" x2="306" y2="60"/><circle cx="306" cy="60" r="2.5"/></g>
               <g class="hotspot hotspot-led clickable" data-open-led="1" role="button" tabindex="0" aria-label="Open LED lighting settings">
-                <rect x="366" y="172" width="58" height="28" rx="2" class="label"/><rect x="374" y="179" width="10" height="14" rx="1.5" class="led-swatch"/><text x="399" y="191" text-anchor="middle">LED</text><line x1="366" y1="186" x2="346" y2="186"/><circle cx="346" cy="186" r="2.5"/>
+                <rect x="366" y="172" width="58" height="28" rx="2" class="label"/><rect x="374" y="179" width="10" height="14" rx="1.5" class="led-swatch"/><text x="399" y="191" text-anchor="middle" data-i18n="stage.led_chip">LED</text><line x1="366" y1="186" x2="346" y2="186"/><circle cx="346" cy="186" r="2.5"/>
               </g>
             </svg>
           </div>
 
-          <p class="stage-note" id="stageNote">Click the LED chip or the glowing scroll-wheel / plumbob to edit the lighting.</p>
+          <p class="stage-note" id="stageNote" data-i18n="stage.note">Click the LED chip or the glowing scroll-wheel / plumbob to edit the lighting.</p>
         </section>
 
         <section class="widgets" aria-label="Sensor settings">
           <div class="widget cpi-widget" id="cpiWidget">
             <div class="widget-head">
-              <h2 class="section-title">SENSITIVITY 1 <span class="thin">(CPI)</span></h2>
-              <span class="hint-dot" title="Four CPI steps: 400 / 800 / 1200 / 1600. Click the ring or use the arrows.">?</span>
+              <h2 class="section-title"><span data-i18n="cpi.title">SENSITIVITY 1</span> <span class="thin" data-i18n="cpi.thin">(CPI)</span></h2>
+              <span class="hint-dot" title="Four CPI steps: 400 / 800 / 1200 / 1600. Click the ring or use the arrows." data-i18n-title="cpi.tooltip">?</span>
             </div>
             <div class="gauge-wrap">
-              <button type="button" class="gauge-arrow" id="cpiPrev" aria-label="Lower CPI">‹</button>
+              <button type="button" class="gauge-arrow" id="cpiPrev" aria-label="Lower CPI" data-i18n-aria="cpi.prev_aria">‹</button>
               <svg class="cpi-gauge" id="cpiGauge" viewBox="0 0 140 140" role="slider" tabindex="0"
-                   aria-label="CPI sensitivity" aria-valuemin="400" aria-valuemax="1600">
+                   aria-label="CPI sensitivity" data-i18n-aria="cpi.gauge_aria" aria-valuemin="400" aria-valuemax="1600">
                 <defs>
                   <linearGradient id="cpiGrad" x1="0" y1="1" x2="1" y2="0">
                     <stop offset="0" stop-color="#f2bd1a"/><stop offset=".55" stop-color="#e3cf36"/><stop offset="1" stop-color="#63c84e"/>
@@ -210,7 +216,7 @@
                 </g>
                 <circle cx="70" cy="70" r="27" fill="#1b1c1e" stroke="#33363a" stroke-width="1"/>
               </svg>
-              <button type="button" class="gauge-arrow" id="cpiNext" aria-label="Raise CPI">›</button>
+              <button type="button" class="gauge-arrow" id="cpiNext" aria-label="Raise CPI" data-i18n-aria="cpi.next_aria">›</button>
               <div class="cpi-readout"><span class="cpi-tag">DPI</span><span id="cpiValue">1600</span></div>
             </div>
             <div class="cpi-scale" id="cpiScale"></div>
@@ -218,13 +224,13 @@
 
           <div class="widget polling-widget" id="pollingWidget">
             <div class="widget-head">
-              <h2 class="section-title">POLLING RATE</h2>
-              <span class="hint-dot" title="USB report rate: 125 / 250 / 500 Hz. The mouse is a full-speed HID device, so 500 Hz is the ceiling.">?</span>
+              <h2 class="section-title" data-i18n="polling.title">POLLING RATE</h2>
+              <span class="hint-dot" title="USB report rate: 125 / 250 / 500 Hz. The mouse is a full-speed HID device, so 500 Hz is the ceiling." data-i18n-title="polling.tooltip">?</span>
             </div>
             <div class="poll-graph"><svg id="pollWave" viewBox="0 0 224 64" preserveAspectRatio="none" aria-hidden="true"></svg></div>
             <div class="poll-control">
               <div class="poll-slider-wrap">
-                <input type="range" id="pollSlider" min="0" max="2" step="1" value="2" aria-label="Polling rate">
+                <input type="range" id="pollSlider" min="0" max="2" step="1" value="2" aria-label="Polling rate" data-i18n-aria="polling.slider_aria">
                 <div class="poll-ticks" id="pollTicks"></div>
               </div>
               <output class="poll-badge" id="pollValue" for="pollSlider">500</output>
@@ -236,13 +242,13 @@
   </div>
 
   <footer class="bottombar">
-    <button type="button" class="ghost" id="configsBtn" aria-pressed="false">▦ CONFIGS</button>
+    <button type="button" class="ghost" id="configsBtn" aria-pressed="false"><span aria-hidden="true">▦</span> <span data-i18n="bar.configs">CONFIGS</span></button>
     <button type="button" class="live-btn on" id="liveBtn" aria-pressed="true"><span class="live-dot"></span><span id="liveLabel">LIVE PREVIEW ON</span></button>
     <div class="spacer"></div>
     <span class="status-text" id="statusText"></span>
-    <button type="button" class="ghost small" id="reconnectBtn" hidden>RECONNECT</button>
-    <button type="button" class="ghost" id="revertBtn">REVERT</button>
-    <button type="button" class="primary" id="saveBtn">SAVE</button>
+    <button type="button" class="ghost small" id="reconnectBtn" hidden data-i18n="bar.reconnect">RECONNECT</button>
+    <button type="button" class="ghost" id="revertBtn" data-i18n="bar.revert">REVERT</button>
+    <button type="button" class="primary" id="saveBtn" data-i18n="bar.save">SAVE</button>
   </footer>
 </div>
 
@@ -251,54 +257,54 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ledTitle">
     <header class="modal-head">
       <div>
-        <div class="eyebrow">ONE RGB ZONE</div>
-        <h2 id="ledTitle">Lighting</h2>
+        <div class="eyebrow" data-i18n="led.eyebrow">ONE RGB ZONE</div>
+        <h2 id="ledTitle" data-i18n="led.title">Lighting</h2>
       </div>
-      <button type="button" class="icon-btn" id="ledClose" aria-label="Close lighting dialog">✕</button>
+      <button type="button" class="icon-btn" id="ledClose" aria-label="Close lighting dialog" data-i18n-aria="led.close_aria">✕</button>
     </header>
     <div class="modal-body">
       <section class="picker-col" id="pickerCol">
         <div class="sv-hue">
-          <div class="sv-box" id="svBox" aria-label="Saturation and brightness">
+          <div class="sv-box" id="svBox" aria-label="Saturation and brightness" data-i18n-aria="led.sv_aria">
             <div class="sv-selector" id="svSelector"></div>
           </div>
-          <div class="hue-bar" id="hueBar" aria-label="Hue">
+          <div class="hue-bar" id="hueBar" aria-label="Hue" data-i18n-aria="led.hue_aria">
             <div class="hue-knob" id="hueKnob"></div>
           </div>
         </div>
         <div class="picker-readout">
-          <div class="current-swatch" id="currentSwatch" title="Current colour"></div>
+          <div class="current-swatch" id="currentSwatch" title="Current colour" data-i18n-title="led.current_title"></div>
           <div class="fields">
-            <label class="field"><span>R</span><input id="inR" type="number" min="0" max="255" inputmode="numeric" aria-label="Red"></label>
-            <label class="field"><span>G</span><input id="inG" type="number" min="0" max="255" inputmode="numeric" aria-label="Green"></label>
-            <label class="field"><span>B</span><input id="inB" type="number" min="0" max="255" inputmode="numeric" aria-label="Blue"></label>
-            <label class="field hex"><span>#</span><input id="inHex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour"></label>
+            <label class="field"><span>R</span><input id="inR" type="number" min="0" max="255" inputmode="numeric" aria-label="Red" data-i18n-aria="led.red_aria"></label>
+            <label class="field"><span>G</span><input id="inG" type="number" min="0" max="255" inputmode="numeric" aria-label="Green" data-i18n-aria="led.green_aria"></label>
+            <label class="field"><span>B</span><input id="inB" type="number" min="0" max="255" inputmode="numeric" aria-label="Blue" data-i18n-aria="led.blue_aria"></label>
+            <label class="field hex"><span>#</span><input id="inHex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour" data-i18n-aria="led.hex_aria"></label>
           </div>
         </div>
-        <div class="history-row"><span class="lbl">RECENT</span><div class="history" id="history"></div></div>
+        <div class="history-row"><span class="lbl" data-i18n="led.recent">RECENT</span><div class="history" id="history"></div></div>
         <p class="hint-line" id="pickerHint"></p>
       </section>
 
       <section class="led-opts">
         <div class="opt-block">
-          <h3 class="opt-title">BRIGHTNESS <span class="hint" title="The firmware has no brightness command; the panel scales the RGB values it sends (LOW 35% / MEDIUM 65% / HIGH 100%).">software-scaled</span></h3>
-          <div class="seg" id="brightnessSeg" role="group" aria-label="Brightness"></div>
+          <h3 class="opt-title"><span data-i18n="led.brightness_title">BRIGHTNESS</span> <span class="hint" title="The firmware has no brightness command; the panel scales the RGB values it sends (LOW 35% / MEDIUM 65% / HIGH 100%)." data-i18n-title="led.brightness_hint_title" data-i18n="led.brightness_hint">software-scaled</span></h3>
+          <div class="seg" id="brightnessSeg" role="group" aria-label="Brightness" data-i18n-aria="led.brightness_group_aria"></div>
         </div>
         <div class="opt-block">
-          <h3 class="opt-title">EFFECT</h3>
-          <div class="seg wide" id="effectSeg" role="group" aria-label="Lighting effect"></div>
+          <h3 class="opt-title" data-i18n="led.effect_title">EFFECT</h3>
+          <div class="seg wide" id="effectSeg" role="group" aria-label="Lighting effect" data-i18n-aria="led.effect_group_aria"></div>
           <p class="hint-line" id="effectHint"></p>
         </div>
         <div class="opt-block" id="shiftBlock">
-          <h3 class="opt-title">COLOR SHIFT PRESETS <span class="hint" title="Colour-shift animations are streamed by the host at 10 frames per second, exactly like SteelSeries Engine. They run while this panel is open.">10 fps stream</span></h3>
+          <h3 class="opt-title"><span data-i18n="led.shift_title">COLOR SHIFT PRESETS</span> <span class="hint" title="Colour-shift animations are streamed by the host at 10 frames per second, exactly like SteelSeries Engine. They run while this panel is open." data-i18n-title="led.shift_hint_title" data-i18n="led.shift_hint">10 fps stream</span></h3>
           <div class="preset-list" id="presetList"></div>
           <div class="custom-stops" id="customStops" hidden></div>
         </div>
       </section>
     </div>
     <footer class="modal-foot">
-      <span class="hint">Changes apply live when Live Preview is ON. <b>SAVE</b> writes the current colour to the mouse flash; animations keep running only while this panel is open.</span>
-      <button type="button" class="primary" id="ledDone">DONE</button>
+      <span class="hint" data-i18n-html="led.footer_html">Changes apply live when Live Preview is ON. <b>SAVE</b> writes the current colour to the mouse flash; animations keep running only while this panel is open.</span>
+      <button type="button" class="primary" id="ledDone" data-i18n="led.done">DONE</button>
     </footer>
   </div>
 </div>

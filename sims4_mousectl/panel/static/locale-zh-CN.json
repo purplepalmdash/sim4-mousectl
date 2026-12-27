@@ -1,0 +1,147 @@
+{
+  "meta": { "name": "简体中文" },
+  "titlebar": {
+    "app": "SIMS 4 鼠标面板",
+    "sub": "灯光 · CPI · 回报率",
+    "page_title": "模拟人生 4 鼠标配置",
+    "language_aria": "语言"
+  },
+  "sidebar": {
+    "title": "配置",
+    "new": "新建",
+    "custom_name": "自定义",
+    "new_prompt": "新配置的名称：",
+    "delete_title": "删除配置",
+    "delete_aria": "删除配置 {name}",
+    "delete_confirm": "要删除配置“{name}”吗？"
+  },
+  "device": {
+    "connecting": "连接中…",
+    "connected": "已连接",
+    "connected_dry": "已连接（干跑）",
+    "fw": "固件 {fw}",
+    "offline": "设备离线"
+  },
+  "actions": {
+    "title": "按键动作",
+    "button": "按键 {n}",
+    "left_click": "左键",
+    "right_click": "右键",
+    "middle_click": "中键",
+    "back": "后退",
+    "forward": "前进",
+    "note_html": "按键映射固定在本鼠标的 HID 固件中；改键属于操作系统输入层的工作（<code>input-remapper</code> 或桌面输入设置）；本面板负责灯光、CPI 与回报率。"
+  },
+  "stage": {
+    "top": "顶部",
+    "left": "左侧",
+    "top_view_aria": "鼠标顶部视图",
+    "side_view_aria": "鼠标侧面视图",
+    "note": "点击 LED 标签或发光的滚轮 / Plumbob 图标来调整灯光。",
+    "open_led_title": "打开灯光设置",
+    "open_led_aria": "打开 LED 灯光设置",
+    "led_chip": "LED"
+  },
+  "cpi": {
+    "title": "灵敏度 1",
+    "thin": "(CPI)",
+    "tooltip": "四档 CPI：400 / 800 / 1200 / 1600。点击圆环或使用两侧箭头切换。",
+    "prev_aria": "降低 CPI",
+    "next_aria": "提高 CPI",
+    "gauge_aria": "CPI 灵敏度",
+    "valuetext": "{dpi} DPI"
+  },
+  "polling": {
+    "title": "回报率",
+    "tooltip": "USB 上报率：125 / 250 / 500 Hz。该鼠标是全速 HID 设备，500 Hz 已是上限。",
+    "slider_aria": "回报率",
+    "valuetext": "{hz} Hz"
+  },
+  "bar": {
+    "configs": "配置",
+    "live_on": "实时预览 开",
+    "live_off": "实时预览 关",
+    "revert": "还原",
+    "save": "保存",
+    "reconnect": "重新连接"
+  },
+  "status": {
+    "staged": "实时预览已关闭 · 修改会暂存，按“保存”后生效",
+    "streaming": "正在推流色彩渐变 · 10 帧/秒",
+    "live_off": "实时预览已关闭",
+    "offline_error": "离线：{error}",
+    "offline": "设备离线"
+  },
+  "effect": { "steady": "常亮", "colorshift": "色彩渐变", "off": "关闭" },
+  "brightness": { "low": "低", "medium": "中", "high": "高" },
+  "presets": {
+    "aurora": { "label": "极光", "summary": "品红 → 黄 → 青 → 品红" },
+    "ember": { "label": "余烬", "summary": "橙 ↔ 黄（火焰般的辉光）" },
+    "ocean": { "label": "海洋", "summary": "天蓝 → 紫 → 青" },
+    "spectrum": { "label": "光谱", "summary": "带黑色间隔的彩虹脉冲" },
+    "custom": { "label": "自定义", "summary": "自选渐变色标" }
+  },
+  "led": {
+    "eyebrow": "单个 RGB 灯区",
+    "title": "灯光",
+    "close_aria": "关闭灯光对话框",
+    "sv_aria": "饱和度与明度",
+    "hue_aria": "色相",
+    "red_aria": "红",
+    "green_aria": "绿",
+    "blue_aria": "蓝",
+    "hex_aria": "十六进制颜色",
+    "current_title": "当前颜色",
+    "recent": "最近",
+    "recent_use_aria": "使用最近颜色 {hex}",
+    "stop_label": "色标 {n}",
+    "stop_aria": "自定义渐变色 {n}",
+    "brightness_title": "亮度",
+    "brightness_hint": "软件缩放",
+    "brightness_hint_title": "固件没有亮度指令；面板按比例缩放发送的 RGB 值（低 35% / 中 65% / 高 100%）。",
+    "brightness_group_aria": "亮度",
+    "effect_title": "灯效",
+    "effect_group_aria": "灯光效果",
+    "effect_hint_steady": "常亮：LED 保持上方的颜色。",
+    "effect_hint_colorshift": "色彩渐变在面板打开期间以每秒 10 帧推流到鼠标。",
+    "effect_hint_off": "LED 已关闭。",
+    "shift_title": "色彩渐变预设",
+    "shift_hint": "10 帧/秒推流",
+    "shift_hint_title": "色彩渐变动画由主机以每秒 10 帧推流，与 SteelSeries Engine 的做法一致；仅在面板打开时运行。",
+    "picker_disabled_cs": "色彩渐变预设生效时，取色器不可用。",
+    "picker_disabled_off": "LED 已关闭——请选择“常亮”或“色彩渐变”后再选颜色。",
+    "picker_hint_steady": "为常亮效果选择颜色；亮度会以软件方式缩放 RGB 数值。",
+    "footer_html": "实时预览开启时修改立即生效。<b>保存</b> 会把当前颜色写入鼠标 flash；动画仅在面板打开时持续推流。",
+    "done": "完成"
+  },
+  "toast": {
+    "bad_color": "请输入 RRGGBB 或 RGB 格式的颜色",
+    "live_on": "实时预览已开启",
+    "live_off": "实时预览已关闭",
+    "saved": "已保存到鼠标 flash",
+    "save_offline": "设备离线，无法写入 flash",
+    "reverted": "已还原到上次保存的设置",
+    "reconnected": "已重新连接",
+    "still_offline": "仍离线：{error}",
+    "profile_selected": "配置：{name}",
+    "profile_created": "已创建配置：{name}",
+    "profile_deleted": "配置已删除",
+    "error": "错误：{message}"
+  },
+  "tray": {
+    "title": "模拟人生4 鼠标面板",
+    "open": "打开控制面板",
+    "quick": "快捷灯光",
+    "quick_red": "红色常亮",
+    "quick_sims": "模拟人生绿常亮",
+    "quick_blue": "蓝色常亮",
+    "quick_preset": "色彩渐变：{name}",
+    "quick_off": "关闭灯光",
+    "autostart": "登录时启动",
+    "quit": "退出",
+    "connected": "已连接",
+    "fw": "固件 {fw}",
+    "dry_run": "（干跑）",
+    "offline": "设备离线"
+  }
+}

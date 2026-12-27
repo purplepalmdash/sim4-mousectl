@@ -7,6 +7,128 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+  // ------------------------------------------------------------------ i18n
+
+  const LOCALES = [
+    { code: 'en', label: 'English' },
+    { code: 'zh-CN', label: '简体中文' },
+    { code: 'zh-TW', label: '繁體中文' },
+    { code: 'ja', label: '日本語' },
+  ];
+  const localeCache = {};
+  let enData = {};
+  let localeData = {};
+  let currentLocale = 'en';
+
+  function normalizeLocale(raw) {
+    const v = String(raw || '').toLowerCase().replace('_', '-');
+    if (!v) return null;
+    if (v.startsWith('zh')) {
+      if (v.includes('tw') || v.includes('hk') || v.includes('mo') || v.includes('hant')) return 'zh-TW';
+      return 'zh-CN';
+    }
+    if (v.startsWith('ja')) return 'ja';
+    if (v.startsWith('en')) return 'en';
+    for (const loc of LOCALES) {
+      const base = loc.code.toLowerCase();
+      if (v === base || v.split('-')[0] === base.split('-')[0]) return loc.code;
+    }
+    return null;
+  }
+
+  function detectBrowserLocale() {
+    const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+    for (const raw of list) {
+      const code = normalizeLocale(raw);
+      if (code) return code;
+    }
+    return 'en';
+  }
+
+  async function fetchLocale(code) {
+    const res = await fetch(`/static/locale-${encodeURIComponent(code)}.json`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`locale ${code}: HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function lookup(data, key) {
+    return String(key).split('.').reduce((acc, part) => (acc && typeof acc === 'object') ? acc[part] : undefined, data);
+  }
+
+  function t(key, vars) {
+    let value = lookup(localeData, key);
+    if (typeof value !== 'string') value = lookup(enData, key);
+    if (typeof value !== 'string') return String(key);
+    if (vars) value = value.replace(/\{(\w+)\}/g, (m, name) => (Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : m));
+    return value;
+  }
+
+  function applyStaticTranslations() {
+    document.documentElement.lang = currentLocale;
+    $$('[data-i18n]').forEach((el) => {
+      let vars = null;
+      if (el.dataset && el.dataset.i18nVars) {
+        try { vars = JSON.parse(el.dataset.i18nVars); } catch (err) { vars = null; }
+      }
+      el.textContent = t(el.dataset.i18n, vars);
+    });
+    $$('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+    $$('[data-i18n-title]').forEach((el) => { el.setAttribute('title', t(el.dataset.i18nTitle)); });
+    $$('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  }
+
+  function buildLanguageSelect() {
+    const sel = $('#langSelect');
+    if (!sel) return;
+    sel.innerHTML = '';
+    LOCALES.forEach(({ code, label }) => {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = label;
+      sel.appendChild(option);
+    });
+    sel.value = currentLocale;
+    sel.addEventListener('change', () => { setLocale(sel.value); });
+  }
+
+  async function setLocale(code, rebuild = true) {
+    let target = normalizeLocale(code) || 'en';
+    if (!LOCALES.some((loc) => loc.code === target)) target = 'en';
+    if (target !== 'en' && !localeCache[target]) {
+      try {
+        localeCache[target] = await fetchLocale(target);
+      } catch (err) {
+        console.warn('sims4-panel: locale load failed, falling back to English', err);
+        target = 'en';
+      }
+    }
+    currentLocale = target;
+    localeData = target === 'en' ? enData : localeCache[target];
+    try { localStorage.setItem('sims4-lang', target); } catch (err) { /* ignore */ }
+    const sel = $('#langSelect');
+    if (sel && sel.value !== target) sel.value = target;
+    applyStaticTranslations();
+    if (rebuild && S) {
+      buildStaticUI();
+      renderAll();
+    }
+  }
+
+  async function initI18n() {
+    enData = await fetchLocale('en');
+    localeCache.en = enData;
+    localeData = enData;
+    const params = new URLSearchParams(location.search);
+    let wanted = params.get('lang');
+    if (wanted) {
+      wanted = normalizeLocale(wanted) || 'en';
+    } else {
+      try { wanted = localStorage.getItem('sims4-lang'); } catch (err) { wanted = null; }
+      if (!wanted) wanted = detectBrowserLocale();
+    }
+    await setLocale(wanted, false);
+  }
+
   let S = null;                 // last snapshot from the server
   let dirty = false;            // local edits not yet sent
   let syncTimer = null;
@@ -182,7 +304,7 @@
         renderAll();
       }
     } catch (err) {
-      toast(err.message, true);
+      toast(t('toast.error', { message: err.message }), true);
       try {
         const res = await api('/api/state');
         S = res.snapshot;
@@ -191,7 +313,7 @@
     }
   }
 
-  async function doAction(path, body) {
+  async function doAction(path, body, successMessage) {
     try {
       await flushNow();
       const rev = localRev;
@@ -209,9 +331,12 @@
         }
         renderAll();
       }
-      if (res.message) toast(res.message);
+      let message = null;
+      if (typeof successMessage === 'function') message = successMessage(S);
+      else if (typeof successMessage === 'string') message = successMessage;
+      if (message) toast(message);
     } catch (err) {
-      toast(err.message, true);
+      toast(t('toast.error', { message: err.message }), true);
     }
   }
 
@@ -274,7 +399,7 @@
     segButtons.brightness = [];
     S.choices.brightness.forEach((value) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.dataset.value = value; b.textContent = value.toUpperCase();
+      b.type = 'button'; b.dataset.value = value; b.textContent = t('brightness.' + value);
       b.addEventListener('click', () => { if (S.state.brightness !== value) updateState({ brightness: value }); });
       bSeg.appendChild(b);
       segButtons.brightness.push(b);
@@ -284,10 +409,9 @@
     const eSeg = $('#effectSeg');
     eSeg.innerHTML = '';
     segButtons.effect = [];
-    const effectLabels = { steady: 'STEADY', colorshift: 'COLOR SHIFT', off: 'OFF' };
     S.choices.effects.forEach((value) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.dataset.value = value; b.textContent = effectLabels[value] || value;
+      b.type = 'button'; b.dataset.value = value; b.textContent = t('effect.' + value);
       b.addEventListener('click', () => { if (S.state.effect !== value) updateState({ effect: value }); });
       eSeg.appendChild(b);
       segButtons.effect.push(b);
@@ -304,9 +428,13 @@
       strip.className = 'preset-strip';
       strip.style.background = gradientCss(preset.stops);
       const name = document.createElement('span');
-      name.className = 'preset-name'; name.textContent = preset.label;
+      name.className = 'preset-name';
+      name.textContent = t('presets.' + preset.name + '.label', null) !== 'presets.' + preset.name + '.label'
+        ? t('presets.' + preset.name + '.label') : preset.label;
       const desc = document.createElement('span');
-      desc.className = 'preset-desc'; desc.textContent = preset.summary;
+      desc.className = 'preset-desc';
+      const summaryKey = 'presets.' + preset.name + '.summary';
+      desc.textContent = t(summaryKey) !== summaryKey ? t(summaryKey) : preset.summary;
       b.append(strip, name, desc);
       b.addEventListener('click', () => { if (S.state.preset !== preset.name) updateState({ preset: preset.name, effect: 'colorshift' }); });
       list.appendChild(b);
@@ -326,7 +454,7 @@
       label.className = 'stop';
       const input = document.createElement('input');
       input.type = 'color'; input.value = rgbToHex(rgb); input.dataset.stop = String(i);
-      input.setAttribute('aria-label', `Custom gradient colour ${i + 1}`);
+      input.setAttribute('aria-label', t('led.stop_aria', { n: i + 1 }));
       input.addEventListener('input', () => {
         const parsed = hexToRgb(input.value);
         if (!parsed || !S) return;
@@ -336,7 +464,7 @@
         updateState({ custom_colors: next, preset: 'custom', effect: 'colorshift' });
       });
       const span = document.createElement('span');
-      span.textContent = `STOP ${i + 1}`;
+      span.textContent = t('led.stop_label', { n: i + 1 });
       label.append(input, span);
       wrap.appendChild(label);
       customInputs.push({ input, index: i });
@@ -361,7 +489,7 @@
 
   function renderHeader() {
     $('#configHeading').textContent = String(S.current_profile || 'The Sims 4 Config').toUpperCase();
-    document.title = `${S.current_profile} - The Sims 4 Mouse Config`;
+    document.title = `${S.current_profile} - ${t('titlebar.page_title')}`;
   }
 
   function renderProfiles() {
@@ -378,16 +506,18 @@
       label.className = 'profile-name'; label.textContent = name;
       btn.append(diamond, label);
       btn.addEventListener('click', () => {
-        if (name !== S.current_profile) doAction('/api/profiles/select', { name });
+        if (name !== S.current_profile) {
+          doAction('/api/profiles/select', { name }, (snap) => t('toast.profile_selected', { name: snap.current_profile }));
+        }
       });
       li.appendChild(btn);
       if (name !== S.current_profile) {
         const del = document.createElement('button');
         del.type = 'button'; del.className = 'profile-del'; del.textContent = '✕';
-        del.title = 'Delete profile'; del.setAttribute('aria-label', `Delete profile ${name}`);
+        del.title = t('sidebar.delete_title'); del.setAttribute('aria-label', t('sidebar.delete_aria', { name }));
         del.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (window.confirm(`Delete profile “${name}”?`)) doAction('/api/profiles/delete', { name });
+          if (window.confirm(t('sidebar.delete_confirm', { name }))) doAction('/api/profiles/delete', { name }, t('toast.profile_deleted'));
         });
         li.appendChild(del);
       }
@@ -415,7 +545,7 @@
     $('#cpiValue').textContent = String(S.state.cpi);
     const gauge = $('#cpiGauge');
     gauge.setAttribute('aria-valuenow', String(S.state.cpi));
-    gauge.setAttribute('aria-valuetext', `${S.state.cpi} DPI`);
+    gauge.setAttribute('aria-valuetext', t('cpi.valuetext', { dpi: S.state.cpi }));
     cpiTicks.forEach((line, i) => line.classList.toggle('active', i === idx));
     cpiScaleButtons.forEach(({ el, dpi }) => el.classList.toggle('active', dpi === S.state.cpi));
   }
@@ -462,7 +592,7 @@
     const slider = $('#pollSlider');
     slider.value = String(idx);
     slider.style.setProperty('--fill', `${(idx / Math.max(1, choices.length - 1)) * 100}%`);
-    slider.setAttribute('aria-valuetext', `${S.state.polling} Hz`);
+    slider.setAttribute('aria-valuetext', t('polling.valuetext', { hz: S.state.polling }));
     $('#pollValue').textContent = String(S.state.polling);
     pollTickEls.forEach((el, i) => el.classList.toggle('active', i === idx));
     drawPollWave(idx);
@@ -473,7 +603,7 @@
     btn.classList.toggle('on', S.live_preview);
     btn.classList.toggle('off', !S.live_preview);
     btn.setAttribute('aria-pressed', String(S.live_preview));
-    $('#liveLabel').textContent = S.live_preview ? 'LIVE PREVIEW ON' : 'LIVE PREVIEW OFF';
+    $('#liveLabel').textContent = S.live_preview ? t('bar.live_on') : t('bar.live_off');
   }
 
   function renderStatus() {
@@ -481,17 +611,17 @@
     $('#statusDot').className = 'status-dot ' + (d.online ? 'on' : 'off');
     let text;
     if (d.online) {
-      text = d.dry_run ? 'Connected (dry-run)' : 'Connected';
-      if (d.firmware) text += ` · fw ${d.firmware}`;
+      text = d.dry_run ? t('device.connected_dry') : t('device.connected');
+      if (d.firmware) text += ` · ${t('device.fw', { fw: d.firmware })}`;
     } else {
-      text = 'Device offline';
+      text = t('device.offline');
     }
     $('#deviceText').textContent = text;
     $('#devicePill').title = [d.path || '', d.error || ''].filter(Boolean).join(' — ');
     let note = '';
-    if (!d.online) note = d.error ? `Offline: ${d.error}` : 'Device offline';
-    else if (!S.live_preview) note = S.applied ? 'Live preview off' : 'Live preview off · changes are staged until SAVE';
-    else if (S.state.effect === 'colorshift') note = 'Streaming colour shift · 10 fps';
+    if (!d.online) note = d.error ? t('status.offline_error', { error: d.error }) : t('status.offline');
+    else if (!S.live_preview) note = S.applied ? t('status.live_off') : t('status.staged');
+    else if (S.state.effect === 'colorshift') note = t('status.streaming');
     $('#statusText').textContent = note;
     $('#reconnectBtn').hidden = !!d.online;
   }
@@ -507,7 +637,7 @@
       if (hex) {
         b.style.background = hex;
         b.title = hex;
-        b.setAttribute('aria-label', `Use recent colour ${hex}`);
+        b.setAttribute('aria-label', t('led.recent_use_aria', { hex }));
         b.addEventListener('click', () => applyHexColor(hex));
       } else {
         b.tabIndex = -1;
@@ -531,12 +661,8 @@
     segButtons.brightness.forEach((b) => b.classList.toggle('active', b.dataset.value === st.brightness));
     segButtons.effect.forEach((b) => b.classList.toggle('active', b.dataset.value === st.effect));
 
-    const hints = {
-      steady: 'Steady colour: the LED holds the colour above.',
-      colorshift: 'Colour Shift is streamed to the mouse at 10 frames per second while this panel is open.',
-      off: 'The LED is switched off.',
-    };
-    $('#effectHint').textContent = hints[st.effect] || '';
+    const hintKey = 'led.effect_hint_' + st.effect;
+    $('#effectHint').textContent = t(hintKey) !== hintKey ? t(hintKey) : '';
 
     const shiftBlock = $('#shiftBlock');
     shiftBlock.classList.toggle('shift-block-hidden', st.effect !== 'colorshift');
@@ -561,9 +687,9 @@
     const pickerDisabled = st.effect !== 'steady';
     pickerCol.classList.toggle('disabled', pickerDisabled);
     const pickerHint = $('#pickerHint');
-    if (st.effect === 'colorshift') pickerHint.textContent = 'The colour picker is disabled while a Color Shift preset is active.';
-    else if (st.effect === 'off') pickerHint.textContent = 'The LED is off — choose Steady or Color Shift to pick a colour.';
-    else pickerHint.textContent = 'Pick a colour for the Steady effect. Brightness scales the RGB values in software.';
+    if (st.effect === 'colorshift') pickerHint.textContent = t('led.picker_disabled_cs');
+    else if (st.effect === 'off') pickerHint.textContent = t('led.picker_disabled_off');
+    else pickerHint.textContent = t('led.picker_hint_steady');
 
     // picker visuals
     syncHsvFromState(false);
@@ -687,7 +813,7 @@
     hexInput.addEventListener('change', () => {
       if (!applyHexColor(hexInput.value)) {
         hexInput.value = rgbToHex(S.state.color).slice(1);
-        toast('Enter a colour as RRGGBB or RGB', true);
+        toast(t('toast.bad_color'), true);
       }
     });
     hexInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') hexInput.blur(); });
@@ -761,10 +887,13 @@
     const slider = $('#pollSlider');
     slider.addEventListener('input', () => setPollingIndex(Number(slider.value)));
 
-    $('#liveBtn').addEventListener('click', () => doAction('/api/live-preview', { on: !S.live_preview }));
-    $('#saveBtn').addEventListener('click', () => doAction('/api/save', {}));
-    $('#revertBtn').addEventListener('click', () => doAction('/api/revert', {}));
-    $('#reconnectBtn').addEventListener('click', () => doAction('/api/reconnect', {}));
+    $('#liveBtn').addEventListener('click', () => doAction('/api/live-preview', { on: !S.live_preview },
+      (snap) => snap.live_preview ? t('toast.live_on') : t('toast.live_off')));
+    $('#saveBtn').addEventListener('click', () => doAction('/api/save', {},
+      (snap) => snap.device.online ? t('toast.saved') : t('toast.save_offline')));
+    $('#revertBtn').addEventListener('click', () => doAction('/api/revert', {}, t('toast.reverted')));
+    $('#reconnectBtn').addEventListener('click', () => doAction('/api/reconnect', {},
+      (snap) => snap.device.online ? t('toast.reconnected') : t('toast.still_offline', { error: snap.device.error || 'no device' })));
     $('#configsBtn').addEventListener('click', () => {
       sidebarCollapsed = !sidebarCollapsed;
       $('#app').classList.toggle('sidebar-collapsed', sidebarCollapsed);
@@ -772,10 +901,11 @@
     });
     $('#newProfileBtn').addEventListener('click', () => {
       if (!S) return;
-      const suggestion = `Custom ${S.profiles.length}`;
-      const name = window.prompt('Name for the new profile:', suggestion);
+      const suggestion = `${t('sidebar.custom_name')} ${S.profiles.length}`;
+      const name = window.prompt(t('sidebar.new_prompt'), suggestion);
       if (name === null) return;
-      doAction('/api/profiles/new', { name: name.trim() ? name.trim() : null });
+      doAction('/api/profiles/new', { name: name.trim() ? name.trim() : null },
+        (snap) => t('toast.profile_created', { name: snap.current_profile }));
     });
 
     $('#ledClose').addEventListener('click', closeLedDialog);
@@ -794,11 +924,19 @@
 
   async function init() {
     try {
+      await initI18n();
+    } catch (err) {
+      console.warn('sims4-panel: i18n init failed', err);
+      enData = {};
+      localeData = {};
+    }
+    buildLanguageSelect();
+    try {
       const res = await api('/api/state');
       S = res.snapshot;
     } catch (err) {
       $('#deviceText').textContent = 'panel server unreachable';
-      toast(err.message, true);
+      toast(t('toast.error', { message: err.message }), true);
       return;
     }
     buildStaticUI();

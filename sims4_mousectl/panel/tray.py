@@ -27,17 +27,120 @@ ICON_NAME = "sims4-mouse-panel"
 AUTOSTART_FILENAME = "sims4-mouse-tray.desktop"
 RUNTIME_FILENAME = "sims4-mousectl-tray.json"
 
-#: Quick lighting actions offered in the tray menu (label, state patch).
-QUICK_ACTIONS: List[Tuple[str, Dict[str, Any]]] = [
-    ("Steady Red", {"effect": "steady", "color": [255, 0, 0]}),
-    ("Steady Sims Green", {"effect": "steady", "color": [25, 255, 0]}),
-    ("Steady Blue", {"effect": "steady", "color": [0, 0, 255]}),
-    ("Color Shift: Aurora", {"effect": "colorshift", "preset": "aurora"}),
-    ("Color Shift: Ember", {"effect": "colorshift", "preset": "ember"}),
-    ("Color Shift: Ocean", {"effect": "colorshift", "preset": "ocean"}),
-    ("Color Shift: Spectrum", {"effect": "colorshift", "preset": "spectrum"}),
-    ("LED Off", {"effect": "off"}),
+#: UI languages shipped with the panel (static/locale-<code>.json).
+LOCALES = ("en", "zh-CN", "zh-TW", "ja")
+DEFAULT_LOCALE = "en"
+
+#: Quick lighting actions offered in the tray menu: (message key, vars, state patch).
+QUICK_ACTIONS: List[Tuple[str, Dict[str, Any], Dict[str, Any]]] = [
+    ("tray.quick_red", {}, {"effect": "steady", "color": [255, 0, 0]}),
+    ("tray.quick_sims", {}, {"effect": "steady", "color": [25, 255, 0]}),
+    ("tray.quick_blue", {}, {"effect": "steady", "color": [0, 0, 255]}),
+    ("tray.quick_preset", {"preset": "aurora"}, {"effect": "colorshift", "preset": "aurora"}),
+    ("tray.quick_preset", {"preset": "ember"}, {"effect": "colorshift", "preset": "ember"}),
+    ("tray.quick_preset", {"preset": "ocean"}, {"effect": "colorshift", "preset": "ocean"}),
+    ("tray.quick_preset", {"preset": "spectrum"}, {"effect": "colorshift", "preset": "spectrum"}),
+    ("tray.quick_off", {}, {"effect": "off"}),
 ]
+
+
+# --------------------------------------------------------------------------- i18n helpers
+
+
+def normalize_locale(raw: Optional[str]) -> Optional[str]:
+    """Map a locale-ish string (zh_CN.UTF-8, zh-Hant, ja_JP) to one of LOCALES."""
+    if not raw:
+        return None
+    value = str(raw).strip().lower().replace("_", "-")
+    if not value:
+        return None
+    if value.startswith("zh"):
+        if any(token in value for token in ("tw", "hk", "mo", "hant")):
+            return "zh-TW"
+        return "zh-CN"
+    if value.startswith("ja"):
+        return "ja"
+    if value.startswith("en"):
+        return "en"
+    for code in LOCALES:
+        base = code.lower()
+        if value == base or value.split("-")[0] == base.split("-")[0]:
+            return code
+    return None
+
+
+def detect_locale() -> str:
+    """Detect the desktop UI language from the POSIX locale environment."""
+    for name in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        raw = os.environ.get(name)
+        if not raw:
+            continue
+        # LANGUAGE may contain a priority list ("zh_CN:en_US")
+        for part in raw.split(":"):
+            base = part.split(".")[0].split("@")[0]
+            code = normalize_locale(base)
+            if code:
+                return code
+    return DEFAULT_LOCALE
+
+
+def _locale_file(code: str) -> Path:
+    return Path(__file__).resolve().parent / "static" / f"locale-{code}.json"
+
+
+def load_locale(code: str) -> Dict[str, Any]:
+    try:
+        with open(_locale_file(code), "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _lookup(data: Dict[str, Any], key: str):
+    current: Any = data
+    for part in str(key).split("."):
+        if isinstance(current, dict) and part in current:
+            current = current[part]
+        else:
+            return None
+    return current
+
+
+def make_translator(lang: Optional[str] = None):
+    """Return ``t(key, vars)`` for the tray UI with English fallback."""
+    code = normalize_locale(lang) or detect_locale()
+    if code not in LOCALES:
+        code = DEFAULT_LOCALE
+    english = load_locale(DEFAULT_LOCALE)
+    data = english if code == DEFAULT_LOCALE else load_locale(code)
+    if not data:
+        data = english
+
+    def translate(key: str, variables: Optional[Dict[str, Any]] = None) -> str:
+        value = _lookup(data, key)
+        if not isinstance(value, str):
+            value = _lookup(english, key)
+        if not isinstance(value, str):
+            return str(key)
+        if variables:
+            for name, replacement in variables.items():
+                value = value.replace("{" + name + "}", str(replacement))
+        return value
+
+    translate.locale = code  # type: ignore[attr-defined]
+    return translate
+
+
+def quick_action_label(tr, key: str, variables: Dict[str, Any]) -> str:
+    """Build a localized tray quick-action label (preset names are translated too)."""
+    if "preset" in variables:
+        preset = variables["preset"]
+        preset_name = tr(f"presets.{preset}.label")
+        if preset_name == f"presets.{preset}.label":
+            preset_name = preset.capitalize()
+        return tr(key, {"name": preset_name})
+    return tr(key)
 
 
 class TrayUnavailable(RuntimeError):
@@ -87,8 +190,12 @@ def autostart_desktop_entry() -> str:
         "Type=Application\n"
         "Name=Sims 4 Mouse Tray\n"
         "Name[zh_CN]=模拟人生4 鼠标托盘\n"
+        "Name[zh_TW]=模擬市民4 滑鼠托盤\n"
+        "Name[ja]=Sims 4 マウス トレイ\n"
         "Comment=Resident tray icon for the Sims 4 Mouse Panel\n"
         "Comment[zh_CN]=《模拟人生4》鼠标控制面板的常驻托盘图标\n"
+        "Comment[zh_TW]=《模擬市民4》滑鼠控制面板的常駐托盤圖示\n"
+        "Comment[ja]=The Sims 4 マウスパネルの常駐トレイアイコン\n"
         f"Exec={command}\n"
         f"Icon={ICON_NAME}\n"
         "Terminal=false\n"
@@ -232,9 +339,22 @@ def _notify(title: str, body: str) -> None:
             pass
 
 
-def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = False) -> int:
-    """Show the resident tray icon and run the GTK main loop until Quit."""
+def _add_lang(url: str, lang: Optional[str]) -> str:
+    if not lang:
+        return url
+    code = normalize_locale(lang) or DEFAULT_LOCALE
+    return f"{url}{'&' if '?' in url else '?'}lang={code}"
+
+
+def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = False,
+             lang: Optional[str] = None, advertise: bool = True) -> int:
+    """Show the resident tray icon and run the GTK main loop until Quit.
+
+    ``advertise`` controls whether this instance publishes its URL in the runtime
+    file (only the default single-instance tray should own that file).
+    """
     Gtk, GLib, AppIndicator = _import_gtk()
+    tr = make_translator(lang)
 
     indicator = AppIndicator.Indicator.new(
         APP_ID, ICON_NAME, AppIndicator.IndicatorCategory.APPLICATION_STATUS
@@ -245,32 +365,33 @@ def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = 
             indicator.set_icon_theme_path(str(icon_dir))
         except Exception:
             pass
-    indicator.set_icon_full(ICON_NAME, "Sims 4 Mouse Panel")
+    indicator.set_icon_full(ICON_NAME, tr("tray.title"))
     indicator.set_status(AppIndicator.IndicatorStatus.ACTIVE)
     try:
-        indicator.set_title("Sims 4 Mouse Panel")
+        indicator.set_title(tr("tray.title"))
     except Exception:
         pass
 
-    state: Dict[str, Any] = {"quitting": False, "status_item": None, "title": "Sims 4 Mouse Panel"}
+    state: Dict[str, Any] = {"quitting": False, "status_item": None, "title": tr("tray.title")}
+    panel_url = _add_lang(url, lang)
 
     def status_text() -> str:
         try:
             dev = controller.snapshot()["device"]
         except Exception:
-            return "Device status unknown"
+            return "?"
         if dev.get("online"):
-            text = "Connected"
+            text = tr("tray.connected")
             if dev.get("firmware"):
-                text += f" · fw {dev['firmware']}"
+                text += " · " + tr("tray.fw", {"fw": dev["firmware"]})
             if dev.get("dry_run"):
-                text += " (dry-run)"
+                text += " " + tr("tray.dry_run")
             return text
-        return "Device offline"
+        return tr("tray.offline")
 
     def open_panel(*_args) -> None:
         try:
-            webbrowser.open(url)
+            webbrowser.open(panel_url)
         except Exception:
             pass
 
@@ -290,7 +411,8 @@ def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = 
             controller.shutdown()
         except Exception:
             pass
-        clear_runtime(pid=os.getpid())
+        if advertise:
+            clear_runtime(pid=os.getpid())
         try:
             Gtk.main_quit()
         except Exception:
@@ -321,7 +443,7 @@ def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = 
 
     menu = Gtk.Menu()
 
-    open_item = Gtk.MenuItem(label="Open Control Panel")
+    open_item = Gtk.MenuItem(label=tr("tray.open"))
     open_item.connect("activate", open_panel)
     menu.append(open_item)
 
@@ -332,10 +454,10 @@ def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = 
 
     menu.append(Gtk.SeparatorMenuItem())
 
-    quick_item = Gtk.MenuItem(label="Quick Lighting")
+    quick_item = Gtk.MenuItem(label=tr("tray.quick"))
     quick_menu = Gtk.Menu()
-    for label, patch in QUICK_ACTIONS:
-        item = Gtk.MenuItem(label=label)
+    for key, variables, patch in QUICK_ACTIONS:
+        item = Gtk.MenuItem(label=quick_action_label(tr, key, variables))
         item.connect("activate", apply_quick, dict(patch))
         quick_menu.append(item)
     quick_item.set_submenu(quick_menu)
@@ -343,14 +465,14 @@ def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = 
 
     menu.append(Gtk.SeparatorMenuItem())
 
-    autostart_item = Gtk.CheckMenuItem(label="Start on Login")
+    autostart_item = Gtk.CheckMenuItem(label=tr("tray.autostart"))
     autostart_item.set_active(autostart_enabled())
     autostart_item.connect("toggled", toggle_autostart)
     menu.append(autostart_item)
 
     menu.append(Gtk.SeparatorMenuItem())
 
-    quit_item = Gtk.MenuItem(label="Quit")
+    quit_item = Gtk.MenuItem(label=tr("tray.quit"))
     quit_item.connect("activate", quit_tray)
     menu.append(quit_item)
 
@@ -366,7 +488,7 @@ def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = 
     def refresh_status() -> bool:
         text = status_text()
         status_item.set_label(text)
-        state["title"] = f"Sims 4 Mouse Panel — {text}"
+        state["title"] = f"{tr('tray.title')} — {text}"
         try:
             indicator.set_title(state["title"])
         except Exception:
@@ -382,7 +504,8 @@ def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = 
         except Exception:
             pass
 
-    write_runtime(url, os.getpid())
+    if advertise:
+        write_runtime(url, os.getpid())
     print(f"  tray:   {state['title']} · {url}", flush=True)
     if open_browser:
         open_panel()
@@ -399,7 +522,8 @@ def run_tray(controller: PanelController, httpd, url: str, open_browser: bool = 
                 controller.shutdown()
             except Exception:
                 pass
-        clear_runtime(pid=os.getpid())
+        if advertise:
+            clear_runtime(pid=os.getpid())
         try:
             httpd.server_close()
         except Exception:

@@ -1,0 +1,147 @@
+{
+  "meta": { "name": "繁體中文" },
+  "titlebar": {
+    "app": "SIMS 4 滑鼠面板",
+    "sub": "燈光 · CPI · 回報率",
+    "page_title": "模擬市民 4 滑鼠設定",
+    "language_aria": "語言"
+  },
+  "sidebar": {
+    "title": "設定檔",
+    "new": "新增",
+    "custom_name": "自訂",
+    "new_prompt": "新設定檔的名稱：",
+    "delete_title": "刪除設定檔",
+    "delete_aria": "刪除設定檔 {name}",
+    "delete_confirm": "要刪除設定檔「{name}」嗎？"
+  },
+  "device": {
+    "connecting": "連線中…",
+    "connected": "已連線",
+    "connected_dry": "已連線（試運行）",
+    "fw": "韌體 {fw}",
+    "offline": "裝置離線"
+  },
+  "actions": {
+    "title": "按鍵動作",
+    "button": "按鍵 {n}",
+    "left_click": "左鍵",
+    "right_click": "右鍵",
+    "middle_click": "中鍵",
+    "back": "上一頁",
+    "forward": "下一頁",
+    "note_html": "按鍵對應固定在本滑鼠的 HID 韌體中；改鍵屬於作業系統輸入層的工作（<code>input-remapper</code> 或桌面輸入設定）；本面板負責燈光、CPI 與回報率。"
+  },
+  "stage": {
+    "top": "頂部",
+    "left": "左側",
+    "top_view_aria": "滑鼠頂部檢視",
+    "side_view_aria": "滑鼠側面檢視",
+    "note": "點擊 LED 標籤或發光的滾輪 / Plumbob 圖示來調整燈光。",
+    "open_led_title": "開啟燈光設定",
+    "open_led_aria": "開啟 LED 燈光設定",
+    "led_chip": "LED"
+  },
+  "cpi": {
+    "title": "靈敏度 1",
+    "thin": "(CPI)",
+    "tooltip": "四段 CPI：400 / 800 / 1200 / 1600。點擊圓環或使用兩側箭頭切換。",
+    "prev_aria": "降低 CPI",
+    "next_aria": "提高 CPI",
+    "gauge_aria": "CPI 靈敏度",
+    "valuetext": "{dpi} DPI"
+  },
+  "polling": {
+    "title": "回報率",
+    "tooltip": "USB 回報率：125 / 250 / 500 Hz。此滑鼠為全速 HID 裝置，500 Hz 已是上限。",
+    "slider_aria": "回報率",
+    "valuetext": "{hz} Hz"
+  },
+  "bar": {
+    "configs": "設定",
+    "live_on": "即時預覽 開",
+    "live_off": "即時預覽 關",
+    "revert": "還原",
+    "save": "儲存",
+    "reconnect": "重新連線"
+  },
+  "status": {
+    "staged": "即時預覽已關閉 · 修改會暫存，按「儲存」後生效",
+    "streaming": "正在串流色彩漸變 · 10 幀/秒",
+    "live_off": "即時預覽已關閉",
+    "offline_error": "離線：{error}",
+    "offline": "裝置離線"
+  },
+  "effect": { "steady": "恆亮", "colorshift": "色彩漸變", "off": "關閉" },
+  "brightness": { "low": "低", "medium": "中", "high": "高" },
+  "presets": {
+    "aurora": { "label": "極光", "summary": "洋紅 → 黃 → 青 → 洋紅" },
+    "ember": { "label": "餘燼", "summary": "橙 ↔ 黃（火焰般的輝光）" },
+    "ocean": { "label": "海洋", "summary": "天藍 → 紫 → 青" },
+    "spectrum": { "label": "光譜", "summary": "帶黑色間隔的彩虹脈衝" },
+    "custom": { "label": "自訂", "summary": "自選漸層色標" }
+  },
+  "led": {
+    "eyebrow": "單一 RGB 燈區",
+    "title": "燈光",
+    "close_aria": "關閉燈光對話框",
+    "sv_aria": "飽和度與明度",
+    "hue_aria": "色相",
+    "red_aria": "紅",
+    "green_aria": "綠",
+    "blue_aria": "藍",
+    "hex_aria": "十六進位顏色",
+    "current_title": "目前顏色",
+    "recent": "最近",
+    "recent_use_aria": "使用最近顏色 {hex}",
+    "stop_label": "色標 {n}",
+    "stop_aria": "自訂漸層色 {n}",
+    "brightness_title": "亮度",
+    "brightness_hint": "軟體縮放",
+    "brightness_hint_title": "韌體沒有亮度指令；面板按比例縮放傳送的 RGB 數值（低 35% / 中 65% / 高 100%）。",
+    "brightness_group_aria": "亮度",
+    "effect_title": "燈效",
+    "effect_group_aria": "燈光效果",
+    "effect_hint_steady": "恆亮：LED 保持上方的顏色。",
+    "effect_hint_colorshift": "色彩漸變在面板開啟期間以每秒 10 幀串流到滑鼠。",
+    "effect_hint_off": "LED 已關閉。",
+    "shift_title": "色彩漸變預設",
+    "shift_hint": "10 幀/秒串流",
+    "shift_hint_title": "色彩漸變動畫由主機以每秒 10 幀串流，與 SteelSeries Engine 的做法一致；僅在面板開啟時執行。",
+    "picker_disabled_cs": "色彩漸變預設生效時，取色器不可用。",
+    "picker_disabled_off": "LED 已關閉——請選擇「恆亮」或「色彩漸變」後再選顏色。",
+    "picker_hint_steady": "為恆亮效果選擇顏色；亮度會以軟體方式縮放 RGB 數值。",
+    "footer_html": "即時預覽開啟時修改立即生效。<b>儲存</b> 會把目前顏色寫入滑鼠 flash；動畫僅在面板開啟時持續串流。",
+    "done": "完成"
+  },
+  "toast": {
+    "bad_color": "請輸入 RRGGBB 或 RGB 格式的顏色",
+    "live_on": "即時預覽已開啟",
+    "live_off": "即時預覽已關閉",
+    "saved": "已儲存到滑鼠 flash",
+    "save_offline": "裝置離線，無法寫入 flash",
+    "reverted": "已還原到上次儲存的設定",
+    "reconnected": "已重新連線",
+    "still_offline": "仍離線：{error}",
+    "profile_selected": "設定檔：{name}",
+    "profile_created": "已建立設定檔：{name}",
+    "profile_deleted": "設定檔已刪除",
+    "error": "錯誤：{message}"
+  },
+  "tray": {
+    "title": "模擬市民4 滑鼠面板",
+    "open": "開啟控制台面板",
+    "quick": "快速燈光",
+    "quick_red": "紅色恆亮",
+    "quick_sims": "模擬市民綠恆亮",
+    "quick_blue": "藍色恆亮",
+    "quick_preset": "色彩漸變：{name}",
+    "quick_off": "關閉燈光",
+    "autostart": "登入時啟動",
+    "quit": "結束",
+    "connected": "已連線",
+    "fw": "韌體 {fw}",
+    "dry_run": "（試運行）",
+    "offline": "裝置離線"
+  }
+}

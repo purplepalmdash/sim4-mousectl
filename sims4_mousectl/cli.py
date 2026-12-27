@@ -74,6 +74,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tray", action="store_true",
                    help="run as a resident system-tray icon instead of only a browser panel")
     p.add_argument("--open", action="store_true", help="with --tray: open the panel in the browser on startup")
+    p.add_argument("--lang", choices=["en", "zh-CN", "zh-TW", "ja"], metavar="CODE",
+                   help="interface language: en, zh-CN, zh-TW or ja (default: system/browser locale)")
     p.set_defaults(func=cmd_gui)
 
     p = sub.add_parser("color", help="set a steady LED color")
@@ -196,6 +198,8 @@ def cmd_gui(args: argparse.Namespace) -> int:
         argv.append("--tray")
     if args.open:
         argv.append("--open")
+    if getattr(args, "lang", None):
+        argv += ["--lang", args.lang]
     if args.port:
         argv += ["--port", str(args.port)]
     return panel_main(argv)

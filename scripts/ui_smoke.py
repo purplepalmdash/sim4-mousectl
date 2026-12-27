@@ -73,7 +73,7 @@ def run(screenshot: str = None) -> int:
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": 1366, "height": 820})
+            page = browser.new_page(viewport={"width": 1366, "height": 820}, locale="en-US")
             page.on("pageerror", lambda e: console_errors.append(str(e)))
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
             page.on("dialog", lambda d: d.accept("Smoke Profile") if d.type == "prompt" else d.accept())
@@ -204,6 +204,45 @@ def run(screenshot: str = None) -> int:
             check.check(page.locator("#app").evaluate("el => el.classList.contains('sidebar-collapsed')"),
                         "CONFIGS button collapses the sidebar")
             page.click("#configsBtn")
+
+            print("i18n / language selector")
+            options = page.locator("#langSelect option").all_inner_texts()
+            check.check(options == ["English", "简体中文", "繁體中文", "日本語"],
+                        "language selector offers en / zh-CN / zh-TW / ja")
+            page.select_option("#langSelect", "zh-CN")
+            wait_until(lambda: page.locator("#revertBtn").inner_text() == "还原")
+            check.check("实时预览" in page.locator("#liveLabel").inner_text(), "Chinese: live preview label translated")
+            check.check("灵敏度 1" in page.locator(".cpi-widget .section-title").inner_text(),
+                        "Chinese: CPI heading translated")
+            check.check("模拟人生 4 鼠标配置" in page.title(), "Chinese: page title translated")
+            check.check(page.evaluate("document.documentElement.lang") == "zh-CN", "Chinese: <html lang> updated")
+            page.click(".hotspot-led")
+            page.wait_for_timeout(150)
+            check.check(page.locator("#ledTitle").inner_text() == "灯光", "Chinese: LED dialog title translated")
+            check.check(page.locator(".preset-item .preset-name").first.inner_text() == "极光",
+                        "Chinese: preset names translated")
+            check.check(page.locator("#effectSeg button").first.inner_text() == "常亮",
+                        "Chinese: effect segment translated")
+            page.keyboard.press("Escape")
+            page.reload(wait_until="networkidle")
+            page.wait_for_timeout(250)
+            check.check(page.locator("#langSelect").input_value() == "zh-CN"
+                        and page.locator("#revertBtn").inner_text() == "还原",
+                        "language choice persists across reload")
+            page.select_option("#langSelect", "zh-TW")
+            wait_until(lambda: page.locator("#revertBtn").inner_text() == "還原")
+            page.click(".hotspot-led")
+            page.wait_for_timeout(150)
+            check.check(page.locator("#ledTitle").inner_text() == "燈光",
+                        "Traditional Chinese: dialog title translated")
+            page.keyboard.press("Escape")
+            page.select_option("#langSelect", "ja")
+            wait_until(lambda: page.locator("#revertBtn").inner_text() == "元に戻す")
+            check.check("ライブプレビュー" in page.locator("#liveLabel").inner_text(),
+                        "Japanese: live preview label translated")
+            page.select_option("#langSelect", "en")
+            wait_until(lambda: page.locator("#revertBtn").inner_text() == "REVERT")
+            check.check(page.locator("#ledTitle").inner_text() == "Lighting", "back to English")
 
             if screenshot:
                 page.screenshot(path=screenshot)
