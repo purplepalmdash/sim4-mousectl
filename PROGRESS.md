@@ -1,12 +1,12 @@
 # Progress — sims4-mousectl
 
-Working progress log for the project (last updated: 2026-12-26, evening session).
+Working progress log for the project (last updated: 2026-12-27).
 
 * Device: SteelSeries “The Sims 4 Gaming Mouse” (USB `1038:1386`, firmware `1.50`)
 * Repositories (dual remote):
   * GitHub `git@github.com:purplepalmdash/sim4-mousectl.git` (`origin`)
   * Gitee `git@gitee.com:dash1218/sim4-mousectl.git` (`gitee`)
-* Latest release: **v1.1.1** (v1.0.0, v1.1.0 and v1.1.1 are all published to both remotes)
+* Latest release: **v1.1.1**; v1.2.0 (tray icon + menu launchers) is being released — see “Release log”
 
 ## Status board
 
@@ -25,6 +25,8 @@ Working progress log for the project (last updated: 2026-12-26, evening session)
 | Packaging: deb build script, packaging templates, release workflow | ✅ built & extracted-tested | `scripts/build-deb.sh`, `dist/` |
 | v1.1.0 commit + tag + push to GitHub & Gitee + release verification | ✅ done — release published, CI/Release workflows green | see “Release log” below |
 | v1.1.1 patch release (install.sh desktop icon path fix + docs) | ✅ done — release published, CI/Release workflows green | see “Release log” below |
+| v1.2.0: resident tray icon (`sims4-mouse-tray`, GTK3/Ayatana AppIndicator), two application-menu entries, Quick Lighting, Start on Login, single-instance reuse | ✅ implemented & tested (100 unit tests, real GNOME desktop tray session) | `panel/tray.py`, `packaging/sims4-mouse-*.desktop.in`, `docs/TESTING.md` §5.1 |
+| v1.2.0 release: commit + tag + push to GitHub & Gitee + CI/Release verification | 🔄 in progress at time of writing | see “Release log” |
 | Restore mouse to steady red + flash saved | ✅ done after every hardware test | `scripts/hw_verify.py` leaves red saved |
 
 ## Timeline (2026-12-26)
@@ -60,7 +62,22 @@ Working progress log for the project (last updated: 2026-12-26, evening session)
    RELEASE_NOTES, README zh/en rewrite, protocol/CHANGELOG/CONTRIBUTING updates, screenshots;
    `scripts/build-deb.sh`, `scripts/build-release.sh`, `packaging/deb/*`, release workflow,
    `.deb` built and extraction-tested (wrapper commands + `dpkg-deb --info/--contents`).
-8. **Release** — see log below.
+8. **Release v1.1.0 / v1.1.1** — see log below.
+9. **Tray icon & menu launchers (v1.2.0, 2026-12-27)** — owner asked for an application-menu launch
+   entry and/or a resident taskbar/tray icon.  Added `panel/tray.py` (GTK3 + Ayatana AppIndicator,
+   lazy `gi` import, automatic hand-over to `/usr/bin/python3` with PyGObject when the current
+   Python lacks it, browser-panel fallback), `sims4-mouse-tray` entry points (bin/console/deb),
+   two desktop entries (“Sims 4 Mouse Panel” → tray `--open`; “Sims 4 Mouse Tray” → tray only),
+   tray menu (Open Control Panel, status line, Quick Lighting submenu, Start on Login toggle,
+   Quit), single-instance runtime URL file, `--tray/--open/--no-reuse` flags on
+   `sims4-mouse-panel` & `sims4-mousectl gui`, deb `Recommends` for `python3-gi` +
+   `gir1.2-ayatanaappindicator3-0.1`.  Verified: 100 unit tests (7 new tray helper tests),
+   real GNOME Wayland session — SNI registered (`…/org/ayatana/NotificationItem/sims4_mouse_panel`),
+   DBusMenu layout inspected, Quick Lighting actions applied to the real mouse (Steady Blue),
+   Start on Login wrote/removed `~/.config/autostart/sims4-mouse-tray.desktop`, re-launch reused
+   the running tray URL, Quit/SIGTERM exited cleanly and removed the runtime file; desktop entries
+   pass `desktop-file-validate`; `hw_verify.py` 11/11 passed again afterwards (mouse left steady
+   red + saved).
 
 ## Release log
 
@@ -112,6 +129,13 @@ Working progress log for the project (last updated: 2026-12-26, evening session)
   build (dpkg-deb version), so use the GitHub-hosted `SHA256SUMS` for downloads.
 * Gitee mirrors `main` = `23ec989` and tag `v1.1.1` (release assets remain canonical on
   GitHub).
+
+### v1.2.0 — 2026-12-27 (releasing)
+
+* Contents: resident tray icon + application-menu launchers (`sims4-mouse-tray`, two desktop
+  entries), tray quick lighting/status/Start on Login/Quit, single-instance reuse, tray tests &
+  docs; see `CHANGELOG.md` and `RELEASE_NOTES.md`.
+* Release commit/tag/push, CI and GitHub Release results: filled in right after the push below.
 
 ## Verified on hardware (summary)
 

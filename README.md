@@ -50,6 +50,26 @@ sims4-mousectl gui                # 等价入口
 sims4-mouse-panel --no-browser --port 8765 --dry-run   # 不连硬件、固定端口调试
 ```
 
+## 启动方式：应用菜单与任务栏托盘图标
+
+安装（`.deb` 或 `install.sh`）后，应用菜单里会出现两个入口（按 Super 搜 “Sims 4” 即可找到，也可以右键固定到 Dock/任务栏）：
+
+* **Sims 4 Mouse Panel**（`模拟人生4 鼠标控制面板`）：启动面板并在浏览器打开，同时常驻一个**系统托盘图标**；
+  之后再点它只会打开已运行的面板，不会重复起服务。
+* **Sims 4 Mouse Tray**（`模拟人生4 鼠标托盘`）：只启动托盘图标，不自动弹浏览器。
+
+托盘图标（GNOME 顶部栏 / KDE 托盘等；Ubuntu 自带 AppIndicator 扩展）的菜单：
+
+* **Open Control Panel** —— 打开控制面板；
+* 状态行 —— `Connected · fw 1.50` 或 `Device offline`（每 3 秒刷新）；
+* **Quick Lighting** —— 一键切换：Steady Red / Steady Sims Green / Steady Blue / Color Shift: Aurora·Ember·Ocean·Spectrum / LED Off；
+* **Start on Login** —— 勾选后写入 `~/.config/autostart/sims4-mouse-tray.desktop`，登录后自动出现托盘图标（常驻后台）；
+* **Quit** —— 停止面板服务、结束推流并退出（LED 停在最后颜色）。
+
+托盘需要 PyGObject + Ayatana AppIndicator（Ubuntu/GNOME 自带；deb 已声明 `Recommends: python3-gi,
+gir1.2-ayatanaappindicator3-0.1`）。缺少这些库时 `sims4-mouse-tray` 会自动退回“浏览器面板”模式，不影响灯光控制。
+从源码直接运行 `./bin/sims4-mouse-tray`（即使默认 `python3` 没有 GTK）也会自动切换到带 GTK 的 `/usr/bin/python3`。
+
 ## 命令行工具能做什么
 
 | 灯光效果 | 命令 |
@@ -83,16 +103,16 @@ LED —— 和 Windows 上 SteelSeries Engine 做“颜色渐变”的方式完�
 ### 方式一：`.deb` 包（Release 附件）
 
 从 [GitHub Releases](https://github.com/purplepalmdash/sim4-mousectl/releases) 下载
-`sims4-mousectl_1.1.1_all.deb` 后安装：
+`sims4-mousectl_1.2.0_all.deb` 后安装：
 
 ```sh
-sudo apt install ./sims4-mousectl_1.1.1_all.deb
+sudo apt install ./sims4-mousectl_1.2.0_all.deb
 sims4-mouse-panel        # 或 sims4-mousectl gui；应用菜单里也有 “Sims 4 Mouse Panel”
 sims4-mousectl info
 ```
 
-deb 会安装 `/usr/bin/sims4-mousectl`、`/usr/bin/sims4-mouse-panel`、Python 包（`/usr/lib/sims4-mousectl`）、
-udev 规则（`/usr/lib/udev/rules.d/60-sims4-mouse.rules`）、桌面菜单项与图标、文档；安装/卸载脚本自动刷新
+deb 会安装 `/usr/bin/sims4-mousectl`、`/usr/bin/sims4-mouse-panel`、`/usr/bin/sims4-mouse-tray`、Python 包（`/usr/lib/sims4-mousectl`）、
+udev 规则（`/usr/lib/udev/rules.d/60-sims4-mouse.rules`）、两个桌面菜单项（Sims 4 Mouse Panel / Sims 4 Mouse Tray）与图标、文档；安装/卸载脚本自动刷新
 udev 与桌面数据库。卸载：`sudo apt remove sims4-mousectl`。
 
 ### 方式二：源码安装（install.sh）
@@ -105,8 +125,8 @@ sims4-mousectl info
 ```
 
 `install.sh` 做三件事：把 `udev/60-sims4-mouse.rules` 装到 `/etc/udev/rules.d/` 并重载 udev；把
-`bin/sims4-mousectl`、`bin/sims4-mouse-panel` 软链到 `/usr/local/bin`（不可写时退到 `~/.local/bin`）；把桌面
-菜单项与图标装到 `$PREFIX/share`。已插着的鼠标重插一次即可；卸载：`sudo ./install.sh --uninstall`。
+`bin/sims4-mousectl`、`bin/sims4-mouse-panel`、`bin/sims4-mouse-tray` 软链到 `/usr/local/bin`（不可写时退到
+`~/.local/bin`）；把两个桌面菜单项与图标装到 `$PREFIX/share`。已插着的鼠标重插一次即可；卸载：`sudo ./install.sh --uninstall`。
 
 **不想安装？** 直接在仓库目录里跑（装了 udev 规则，或用 `sudo`）：
 
@@ -137,8 +157,11 @@ breathe COLOR [--period S]     呼吸灯（默认 2.4 秒/次）
 rainbow [--period S]           彩虹循环（默认 8 秒/圈）
 save                           把当前灯光设置保存到鼠标 flash
 list                           列出预设、颜色名与效果
-gui [--port N] [--no-browser]  打开图形面板
+gui [--port N] [--no-browser] [--tray] [--open]
+                               打开图形面板（--tray 常驻托盘，--open 启动时打开浏览器）
 ```
+
+独立入口：`sims4-mouse-panel`（面板 + 浏览器）、`sims4-mouse-tray`（常驻托盘图标；等价于 `sims4-mouse-panel --tray`）。
 
 颜色支持 `#RRGGBB`、`RRGGBB`、`#RGB`、`rgb(r,g,b)` 或 `sims4-mousectl list` 里的名字
 （`red`、`green`、`blue`、`white`、`orange`、`cyan`、`magenta`、`sims`、`warm-white` 等）。
@@ -191,8 +214,8 @@ LED set to #ff0000
 
 ## 验证与测试
 
-* **93 个单元测试**（无硬件、无浏览器）：协议帧、颜色数学、效果与定时、设备探测、CLI、面板状态机/HTTP/安全、
-  启动器与配置路径；CI 在 Python 3.10–3.13 上运行。
+* **100 个单元测试**（无硬件、无浏览器）：协议帧、颜色数学、效果与定时、设备探测、CLI、面板状态机/HTTP/安全、
+  启动器与配置路径，以及托盘辅助逻辑（autostart 文件、运行期 URL 文件、托盘参数）；CI 在 Python 3.10–3.13 上运行。
 * **30 项 UI 冒烟检查**（`scripts/ui_smoke.py`，Playwright 无头 Chromium）：色盘输入/自定义渐变/预设切换、
   Off 帧、CPI 环与方向键、回报率滑块、LIVE PREVIEW 暂存/应用、SAVE/REVERT、配置档新建/切换/删除、视角切换、无控制台错误。
 * **11 项真机线级验证**（`scripts/hw_verify.py`，usbmon）：Color Shift 连续 14 帧、间距 100.0 ms、`07 00` 帧头；
@@ -215,7 +238,7 @@ LED set to #ff0000
 ## 开发与构建
 
 ```sh
-python3 -m unittest discover -s tests -v      # 93 个单元测试，无需硬件
+python3 -m unittest discover -s tests -v      # 100 个单元测试，无需硬件
 python3 scripts/ui_smoke.py                   # 30 项 UI 冒烟（可选依赖 playwright + chromium）
 sudo python3 scripts/hw_verify.py             # 11 项真机 usbmon 验证（需要鼠标 + usbmon）
 scripts/build-deb.sh                          # dist/sims4-mousectl_<ver>_all.deb

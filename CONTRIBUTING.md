@@ -7,7 +7,7 @@ Thanks for taking a look at sims4-mousectl / sims4-mouse-panel!
 ```sh
 git clone https://github.com/purplepalmdash/sim4-mousectl.git
 cd sims4-mousectl
-python3 -m unittest discover -s tests -v      # 93 tests, ~4 s, no hardware
+python3 -m unittest discover -s tests -v      # 100 tests, ~4 s, no hardware
 ./bin/sims4-mousectl --dry-run color red
 python3 scripts/ui_smoke.py                   # optional Playwright UI smoke test (30 checks)
 ```
@@ -32,7 +32,8 @@ verified on real hardware.
 
 * Keep the runtime dependency-free: Python standard library only (Playwright is optional, for
   `scripts/ui_smoke.py`; the browser UI must not load external resources).
-* Add or update tests for behaviour changes (`tests/`, and `scripts/ui_smoke.py` for UI flows).
+* Add or update tests for behaviour changes (`tests/`, `scripts/ui_smoke.py` for UI flows; tray
+  helpers live in `tests/test_panel.py::TrayHelperTests` and are tested live in a desktop session).
 * Run the regression checklist in `docs/TESTING.md`; update docs (`IMPLEMENTATION`, `TECHNICAL`,
   `TESTING`, `RELEASE`, `PROTOCOL`, `CHANGELOG`, `PROGRESS`) alongside the code.
 * Packaging: run `scripts/build-deb.sh`, inspect with `dpkg-deb --info/--contents` and test the

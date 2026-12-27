@@ -61,6 +61,28 @@ sims4-mousectl gui                # same entry point
 sims4-mouse-panel --no-browser --port 8765 --dry-run   # no hardware, fixed port
 ```
 
+## Starting it: application menu and tray icon
+
+After installing (`.deb` or `install.sh`) two entries appear in the application menu (search for “Sims 4”, or
+right-click to pin to the dock/taskbar):
+
+* **Sims 4 Mouse Panel**: opens the panel in the browser and keeps a **resident system-tray icon**; launching
+  it again just re-opens the existing panel instead of starting a second server.
+* **Sims 4 Mouse Tray**: starts the tray icon only (no browser window).
+
+Tray menu (GNOME top bar / KDE tray, via the AppIndicator extension that Ubuntu ships):
+
+* **Open Control Panel** — open the panel in the browser;
+* status line — `Connected · fw 1.50` or `Device offline` (refreshed every 3 s);
+* **Quick Lighting** — one-click Steady Red / Steady Sims Green / Steady Blue / Color Shift: Aurora·Ember·Ocean·Spectrum / LED Off;
+* **Start on Login** — toggles `~/.config/autostart/sims4-mouse-tray.desktop` so the tray icon comes back at login;
+* **Quit** — stops the panel server and streaming, and exits (the LED stays on the last colour).
+
+The tray uses PyGObject + Ayatana AppIndicator (present on Ubuntu GNOME; the `.deb` declares
+`Recommends: python3-gi, gir1.2-ayatanaappindicator3-0.1`). If those libraries are missing,
+`sims4-mouse-tray` falls back to the browser-panel mode and lighting control still works. Running
+`./bin/sims4-mouse-tray` from a checkout automatically hands over to the system `/usr/bin/python3` that ships GTK.
+
 ## CLI quick reference
 
 | Lighting effect | Command |
@@ -93,19 +115,19 @@ Requirements: Linux with `hidraw` (any current distro) and Python ≥ 3.10 (stan
 
 ### Option 1: `.deb` package (release asset)
 
-Download `sims4-mousectl_1.1.1_all.deb` from
+Download `sims4-mousectl_1.2.0_all.deb` from
 [GitHub Releases](https://github.com/purplepalmdash/sim4-mousectl/releases), then:
 
 ```sh
-sudo apt install ./sims4-mousectl_1.1.1_all.deb
+sudo apt install ./sims4-mousectl_1.2.0_all.deb
 sims4-mouse-panel        # or: sims4-mousectl gui; the app menu also has “Sims 4 Mouse Panel”
 sims4-mousectl info
 ```
 
-The package installs `/usr/bin/sims4-mousectl`, `/usr/bin/sims4-mouse-panel`, the Python package
-under `/usr/lib/sims4-mousectl`, the udev rule `/usr/lib/udev/rules.d/60-sims4-mouse.rules`, the
-desktop entry and icon, and documentation.  Maintainer scripts refresh udev and the desktop
-database. Remove with `sudo apt remove sims4-mousectl`.
+The package installs `/usr/bin/sims4-mousectl`, `/usr/bin/sims4-mouse-panel`, `/usr/bin/sims4-mouse-tray`, the Python package
+under `/usr/lib/sims4-mousectl`, the udev rule `/usr/lib/udev/rules.d/60-sims4-mouse.rules`, two desktop
+entries (“Sims 4 Mouse Panel” / “Sims 4 Mouse Tray”) and the icon, and documentation.  Maintainer
+scripts refresh udev and the desktop database. Remove with `sudo apt remove sims4-mousectl`.
 
 ### Option 2: source install (`install.sh`)
 
@@ -117,8 +139,9 @@ sims4-mousectl info
 ```
 
 `install.sh` installs `udev/60-sims4-mouse.rules` into `/etc/udev/rules.d/` and reloads udev,
-symlinks `bin/sims4-mousectl` and `bin/sims4-mouse-panel` into `/usr/local/bin` (or `~/.local/bin`
-when `/usr/local` is not writable), and installs the desktop entry/icon under `$PREFIX/share`.
+symlinks `bin/sims4-mousectl`, `bin/sims4-mouse-panel` and `bin/sims4-mouse-tray` into
+`/usr/local/bin` (or `~/.local/bin` when `/usr/local` is not writable), and installs both desktop
+entries and the icon under `$PREFIX/share`.
 Replug the mouse once if it was connected; uninstall with `sudo ./install.sh --uninstall`.
 
 **No install wanted?** Run straight from the checkout (with the udev rule or sudo):
@@ -150,8 +173,12 @@ breathe COLOR [--period S]     fade in/out (2.4 s/cycle default)
 rainbow [--period S]           hue cycle (8 s/cycle default)
 save                           store current lighting settings in mouse flash
 list                           show presets, named colours and effects
-gui [--port N] [--no-browser]  open the graphical panel
+gui [--port N] [--no-browser] [--tray] [--open]
+                               open the graphical panel (--tray keeps a tray icon, --open opens the browser)
 ```
+
+Dedicated launchers: `sims4-mouse-panel` (panel + browser) and `sims4-mouse-tray` (resident tray icon;
+same as `sims4-mouse-panel --tray`).
 
 Colours: `#RRGGBB`, `RRGGBB`, `#RGB`, `rgb(r,g,b)` or names from `sims4-mousectl list`
 (`red`, `green`, `blue`, `white`, `orange`, `cyan`, `magenta`, `sims`, `warm-white`, …).
@@ -200,9 +227,9 @@ and internals: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and
 
 ## Verification and tests
 
-* **93 unit tests** (no hardware, no browser): protocol frames, colour maths, effect timing,
-  device discovery, CLI, panel state machine/HTTP/security, launcher/config paths; CI runs on
-  Python 3.10–3.13.
+* **100 unit tests** (no hardware, no browser): protocol frames, colour maths, effect timing,
+  device discovery, CLI, panel state machine/HTTP/security, launcher/config paths and tray helpers
+  (autostart file, runtime URL file, tray arguments); CI runs on Python 3.10–3.13.
 * **30-check headless UI smoke test** (`scripts/ui_smoke.py`, Playwright Chromium): picker/hex/
   custom stops/preset switching, Off frames, CPI dial & arrow keys, polling slider, live preview
   staging/re-apply, SAVE/REVERT, profile new/switch/delete, view toggle, no console errors.
@@ -229,7 +256,7 @@ and internals: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and
 ## Development and building
 
 ```sh
-python3 -m unittest discover -s tests -v      # 93 unit tests, no hardware
+python3 -m unittest discover -s tests -v      # 100 unit tests, no hardware
 python3 scripts/ui_smoke.py                   # 30 UI checks (optional playwright + chromium)
 sudo python3 scripts/hw_verify.py             # 11 wire checks with the mouse + usbmon
 scripts/build-deb.sh                          # dist/sims4-mousectl_<ver>_all.deb

@@ -194,17 +194,61 @@ Payload:
 
 | Path | Content |
 | --- | --- |
-| `/usr/bin/sims4-mousectl`, `/usr/bin/sims4-mouse-panel` | thin wrappers adding `/usr/lib/sims4-mousectl` to `sys.path` (override with `SIMS4_MOUSECTL_LIB` for testing) |
+| `/usr/bin/sims4-mousectl`, `/usr/bin/sims4-mouse-panel`, `/usr/bin/sims4-mouse-tray` | thin wrappers adding `/usr/lib/sims4-mousectl` to `sys.path` (override with `SIMS4_MOUSECTL_LIB` for testing) |
 | `/usr/lib/sims4-mousectl/sims4_mousectl/…` | Python package including `panel/static/*` |
 | `/usr/lib/udev/rules.d/60-sims4-mouse.rules` | hidraw `uaccess`/`plugdev` permissions for `1038:1386` |
-| `/usr/share/applications/sims4-mouse-panel.desktop` | menu entry “Sims 4 Mouse Panel” → `/usr/bin/sims4-mouse-panel` |
+| `/usr/share/applications/sims4-mouse-panel.desktop` | menu entry “Sims 4 Mouse Panel” → `/usr/bin/sims4-mouse-tray --open` (opens panel + tray) |
+| `/usr/share/applications/sims4-mouse-tray.desktop` | menu entry “Sims 4 Mouse Tray” → `/usr/bin/sims4-mouse-tray` (tray only) |
 | `/usr/share/icons/hicolor/scalable/apps/sims4-mouse-panel.svg` | original Plumbob icon |
 | `/usr/share/doc/sims4-mousectl/` | READMEs, CHANGELOG, protocol/implementation/technical/testing/release docs, copyright, `changelog.gz` |
 
 Maintainer scripts: `postinst` reloads udev rules and triggers hidraw + desktop
-database; `postrm` does the same on remove/purge.
+database; `postrm` does the same on remove/purge.  `Recommends` lists `python3-gi` and
+`gir1.2-ayatanaappindicator3-0.1` so `apt install` pulls in the tray dependencies (the CLI
+and panel work without them).
 
-## 7. Failure modes and limits
+## 7. Tray front-end, single instance and autostart (v1.2.0)
+
+* **Bindings** — `sims4_mousectl/panel/tray.py` imports `gi` lazily inside `run_tray()`:
+  GTK 3, `AyatanaAppIndicator3 0.1` (fallback `AppIndicator3 0.1`).  Missing typelibs raise
+  `TrayUnavailable`; the launcher then falls back to the normal browser panel.
+* **Interpreter hand-over** — when the current Python cannot `import gi`, `launcher.py` tests
+  `/usr/bin/python3`, `/usr/bin/python3.13 … .10`, `/usr/local/bin/python3` by running
+  `python -c "import gi"` and `os.execv`s into `launcher.main_tray` with
+  `sys.path.insert(0, <dir containing sims4_mousectl>)` and the original argument list.
+* **Indicator** — AppIndicator id `sims4-mouse-panel`, icon name `sims4-mouse-panel`, category
+  `APPLICATION_STATUS`.  Icon theme path is the first directory that actually contains
+  `sims4-mouse-panel.svg` (repo `packaging/`, `/usr/share/icons/hicolor/scalable/apps`,
+  `~/.local/share/icons/hicolor/scalable/apps`).  Observed on Ubuntu GNOME: the indicator is
+  registered with `org.kde.StatusNotifierWatcher` as
+  `:1.x@/org/ayatana/NotificationItem/sims4_mouse_panel`; the menu is exported through
+  `com.canonical.dbusmenu` at `/org/ayatana/NotificationItem/sims4_mouse_panel/Menu`
+  (items: Open Control Panel, status, separator, Quick Lighting submenu, separator,
+  Start on Login check item, separator, Quit).
+* **Status refresh** — a `GLib.timeout_add_seconds(3, …)` callback updates the disabled menu
+  item label and the indicator title from `controller.snapshot()["device"]`.
+* **Quick Lighting** — each item merges its patch into the active state
+  (`controller.snapshot()["state"]`), enables live preview if it was off and calls
+  `controller.apply_state()`; the existing controller diff logic sends only the needed HID
+  frames (e.g. steady colour frame + stop frame, or starts the 10 Hz stream for Color Shift).
+* **Lifecycle** — `Open Control Panel` calls `webbrowser.open(url)`; `Quit` (menu, SIGINT,
+  SIGTERM, SIGHUP) calls `httpd.shutdown()` (HTTP thread stops within ~0.5 s),
+  `controller.shutdown()` (stops the effect thread, closes the device), removes the runtime
+  file and leaves `Gtk.main()`; `main()` finally closes the server socket.  The LED stays at
+  the last colour shown.
+* **Runtime URL file** — `$XDG_RUNTIME_DIR/sims4-mousectl/sims4-mousectl-tray.json` (fallback
+  `~/.cache/sims4-mousectl/…`) written atomically as `{"pid", "url", "version"}`.  The reuse
+  check in `launcher._run()` only applies to default invocations (port 0, no `--config`,
+  no `--dry-run`, no `--no-reuse`): PID alive (`os.kill(pid, 0)`) + TCP connect to the URL
+  within 0.25 s.  `clear_runtime(pid)` only removes its own entry.
+* **Autostart** — `~/.config/autostart/sims4-mouse-tray.desktop` (`$XDG_CONFIG_HOME` respected)
+  written atomically by `enable_autostart()` / removed by `disable_autostart()`.  `Exec` is
+  `sims4-mouse-tray` from `PATH` when available, otherwise the checkout `bin/sims4-mouse-tray`
+  (quoted if it contains spaces); `X-GNOME-Autostart-enabled=true`.
+* **Desktop entries** — see §6 payload table; categories are `Settings;HardwareSettings;`
+  (validated with `desktop-file-validate`).
+
+## 8. Failure modes and limits
 
 * **No device / unplugged** – panel shows “Device offline”, offers RECONNECT; CLI
   prints the `MouseNotFoundError` / permission hint and exits 1.
@@ -221,6 +265,10 @@ database; `postrm` does the same on remove/purge.
   the last colour) when the panel/CLI process exits.
 * **Not implemented** – button remapping/macros (driver-level on Windows) and
   hardware brightness (not present in the vendor descriptor for this mouse).
+* **Tray availability** – needs PyGObject/GTK3 + Ayatana AppIndicator and a running
+  StatusNotifierWatcher (GNOME AppIndicator extension, KDE, etc.).  On desktops without a
+  system tray the indicator simply does not appear; use the browser panel instead (the
+  launcher falls back automatically only when the libraries are missing).
 * **Unverified commands** – CPI levels and the 250/500 Hz polling settings follow
   the vendor descriptor and Engine UI mapping; only 125 Hz was measured directly
   (124.4 Hz) and the 500 Hz measurement was inconclusive due to movement gaps.

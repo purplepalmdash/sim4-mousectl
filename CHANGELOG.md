@@ -3,6 +3,38 @@
 All notable changes to this project are documented here.  The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] - 2026-12-27
+
+### Added
+
+* **Resident system-tray icon** — `sims4-mouse-tray` (also `sims4-mouse-panel --tray`,
+  `sims4-mousectl gui --tray`) using GTK3 + Ayatana AppIndicator on the session's GTK Python
+  (automatic interpreter hand-over from a Python without `gi`, browser-panel fallback when the
+  bindings are missing).  Tray menu: **Open Control Panel**, live status line
+  (`Connected · fw 1.50` / `Device offline`), **Quick Lighting** (Steady Red / Sims Green / Blue,
+  Color Shift Aurora / Ember / Ocean / Spectrum, LED Off), **Start on Login** toggle writing
+  `~/.config/autostart/sims4-mouse-tray.desktop`, and **Quit** (clean server/effect shutdown).
+* **Application-menu entries** — “Sims 4 Mouse Panel” now starts `sims4-mouse-tray --open`
+  (browser + tray icon) and a second entry “Sims 4 Mouse Tray” starts the tray only; both are
+  installed by `install.sh` and the `.deb` (`.deb` Recommends `python3-gi` +
+  `gir1.2-ayatanaappindicator3-0.1`).
+* **Single-instance reuse** — a running tray writes a runtime URL file; launching
+  `sims4-mouse-panel` / `sims4-mouse-tray` again reuses it (opens the browser) instead of starting
+  a duplicate server.  `--no-reuse` forces a fresh instance.
+* `sims4-mousectl gui` accepts `--tray` and `--open`; new launcher `bin/sims4-mouse-tray`,
+  deb wrapper and console script.
+* 7 new tray helper tests (total **100 unit tests**).
+* Docs: tray/autostart/single-instance architecture in `IMPLEMENTATION.md` / `TECHNICAL.md`,
+  desktop-session tray checks in `TESTING.md`, packaging/desktop entry updates in `RELEASE.md`,
+  README sections “Starting it: application menu and tray icon”.
+
+### Changed
+
+* `install.sh` installs three launchers (`sims4-mousectl`, `sims4-mouse-panel`,
+  `sims4-mouse-tray`), two desktop entries and the icon; desktop `Categories` trimmed to
+  `Settings;HardwareSettings;` (passes `desktop-file-validate`).
+* `sims4-mouse-panel.desktop` `Exec` uses the full tray launcher with `--open`.
+
 ## [1.1.1] - 2026-12-26
 
 ### Fixed

@@ -1,11 +1,11 @@
 # Test documentation
 
 Test levels, what they cover, how to reproduce them and the results recorded on
-2026-12-26 (version 1.1.1 — code identical to 1.1.0 except the install.sh desktop icon path fix and docs; mouse firmware 1.50).
+2026-12-27 (version 1.2.0 — adds the tray icon; lighting code identical to 1.1.0; mouse firmware 1.50).
 
 | Level | Location | Hardware needed | Result (2026-12-26) |
 | --- | --- | --- | --- |
-| Unit tests (`unittest`) | `tests/` | no | **93 tests OK** |
+| Unit tests (`unittest`) | `tests/` | no | **100 tests OK** |
 | Headless UI smoke (Playwright) | `scripts/ui_smoke.py` | no (dry-run panel) | **30/30 checks passed** (4 repeated runs) |
 | Real-hardware wire verification (`usbmon`) | `scripts/hw_verify.py` | mouse + usbmon | **11/11 checks passed** |
 | Exploratory UI flows (Playwright) | manual session | no | passed (colour drag/hue, hex/RGB, custom stops, dial, slider, profiles, live preview, save/revert); folded into `ui_smoke.py` |
@@ -15,7 +15,7 @@ Test levels, what they cover, how to reproduce them and the results recorded on
 ## 1. Unit tests
 
 ```sh
-python3 -m unittest discover -s tests -v     # 93 tests, ~4 s, no hardware
+python3 -m unittest discover -s tests -v     # 100 tests, ~4 s, no hardware
 ```
 
 | Module | Tests | What it exercises |
@@ -25,7 +25,7 @@ python3 -m unittest discover -s tests -v     # 93 tests, ~4 s, no hardware
 | `tests/test_effects.py` | 19 | cyclic and closed gradients, single/two-stop gradients, all five preset definitions, steady/breathe/rainbow/shift, interval clamp (10 ms rule), `plan_total_time` (repeat/duration), tick counts incl. non-integer periods |
 | `tests/test_device.py` | 6 | `/sys/class/hidraw` scanning with fake sysfs (picks usage page `0xFFC0`, ignores other devices, fallback, missing device/sysfs), dry-run transport validation |
 | `tests/test_cli.py` | 20 | every CLI subcommand under `--dry-run` with a patched transport: exact frame sequences for colour/off/save, colour parsing errors, preset/shift/breathe/rainbow frame counts and values, repeat/duration limits, quiet mode, bad options, usage errors |
-| `tests/test_panel.py` | 31 | state validation (field types, ranges, unknown fields), preset helpers, config store round-trip/corruption, controller lifecycle (startup frames, diff apply, brightness scaling, colorshift worker start/stop, live preview staging, save/revert/persistence, profile lifecycle, reconnect, invalid state), HTTP server (token, Host check, CSP, static path whitelist, JSON/413/415/404/400 errors, all action endpoints, body-size limit), launcher/CLI `gui` parsing, XDG config path |
+| `tests/test_panel.py` | 38 | state validation (field types, ranges, unknown fields), preset helpers, config store round-trip/corruption, controller lifecycle (startup frames, diff apply, brightness scaling, colorshift worker start/stop, live preview staging, save/revert/persistence, profile lifecycle, reconnect, invalid state), HTTP server (token, Host check, CSP, static path whitelist, JSON/413/415/404/400 errors, all action endpoints, body-size limit), launcher/CLI `gui` parsing, XDG config path, **tray helpers** (autostart entry round-trip + quoting, runtime file/live-URL reuse with live/dead PID + unreachable port, garbage handling, quick-action table, icon directory, tray parser defaults, `gui --tray --open` forwarding) |
 
 CI fix note: the first CI run (commit `d500a43`) failed because the smoke step passed
 `--quiet` after the subcommand and the Python 3.9 setup failed on the runner.  The
@@ -133,6 +133,40 @@ Additional wire evidence collected earlier with the CLI:
   descriptor/Engine UI; no independent movement-count measurement was performed.
   The commands are sent by the panel only when the user changes CPI.
 
+## 5.1 Tray icon / application menu checks (v1.2.0, desktop session)
+
+Environment: Ubuntu GNOME (Wayland), `gnome-shell-extension-appindicator` / ubuntu-appindicators enabled,
+`python3-gi 3.48.2`, `gir1.2-ayatanaappindicator3-0.1`.  Recorded 2026-12-27.
+
+**Automated helpers (unit tests):** `TrayHelperTests` (7 tests) cover the autostart file, runtime URL
+file/reuse rules and quick actions; `LauncherTests.test_tray_parser_defaults` and
+`test_cli_gui_passes_tray_flags` cover the CLI flags.  `python3 -m unittest discover -s tests` →
+**100 tests OK**.
+
+**Live desktop test (manual, dry-run and real device):**
+
+```sh
+./bin/sims4-mouse-tray --dry-run --config /tmp/tray-test.json --port 8790 --no-reuse   # real session $DISPLAY/$WAYLAND_DISPLAY
+# real device:
+env -u XDG_CONFIG_HOME ./bin/sims4-mouse-tray
+```
+
+| Check | Result |
+| --- | --- |
+| Interpreter hand-over: default `python3` has no `gi`; launcher re-execs | process shown as `/usr/bin/python3 -c … main_tray…`, server responds HTTP 200 |
+| StatusNotifierItem registered | `gdbus` `RegisteredStatusNotifierItems` contains `:1.147@/org/ayatana/NotificationItem/sims4_mouse_panel`; menu exported at `com.canonical.dbusmenu` |
+| Menu layout via DBusMenu `GetLayout` | Open Control Panel, status (`Connected (dry-run)` / `Connected · fw 1.50`), separator, Quick Lighting → Steady Red/Steady Sims Green/Steady Blue + Color Shift Aurora/Ember/Ocean/Spectrum + LED Off, Start on Login (check item), Quit |
+| Quick Lighting via DBusMenu `Event` (Steady Blue / Aurora / LED Off) | HTTP state changed to `steady [0,0,255]` → `colorshift aurora` → `off`; real tray: Steady Blue applied, device online & applied true |
+| Start on Login toggle (real tray, real user config) | ON: `~/.config/autostart/sims4-mouse-tray.desktop` written with `Exec=/home/test/.local/bin/sims4-mouse-tray`, `Icon=sims4-mouse-panel`, `X-GNOME-Autostart-enabled=true`; OFF: file removed |
+| Single-instance reuse | while tray runs, `sims4-mouse-panel --no-browser` prints “a tray instance is already running — URL” and exits 0; `sims4-mouse-tray --open` likewise; only one python process, same URL |
+| Quit via menu and SIGTERM | process exits, runtime JSON removed, HTTP port closed; tray log flushed |
+| Desktop entries | `desktop-file-validate` passes for both `sims4-mouse-panel.desktop` (`Exec=…/sims4-mouse-tray --open`) and `sims4-mouse-tray.desktop` (`Exec=…/sims4-mouse-tray`); icon path full `.svg` |
+| Real device after tests | restored to steady red + saved by `scripts/hw_verify.py` (11/11 checks passed again) |
+
+Note: when launching the tray from a shell whose `XDG_CONFIG_HOME` is overridden (as in the agent session),
+autostart/panel files go to that XDG config dir; the desktop environment launches it with the normal
+`~/.config`.  The tray respects `XDG_CONFIG_HOME` by design.
+
 ## 6. Regression checklist
 
 Before a release:
@@ -141,13 +175,17 @@ Before a release:
 2. `python3 scripts/ui_smoke.py` → `UI SMOKE PASSED (30 checks)` (requires playwright).
 3. `sh -n install.sh && sh -n scripts/build-deb.sh && sh -n scripts/build-release.sh`.
 4. `python3 scripts/hw_verify.py` with the mouse attached → 11 checks pass.
-5. `bash scripts/build-release.sh` and inspect the `.deb` with `dpkg-deb --info`,
-   `dpkg-deb --contents`; extract and run the wrappers (see `docs/RELEASE.md`).
-6. Push the tag and confirm GitHub Actions CI + Release workflows succeed.
+5. Tray check in a desktop session: `sims4-mouse-tray` shows the indicator, menu actions work,
+   `sims4-mouse-panel` reuses the running instance, Quit exits cleanly (see §5.1).
+6. `desktop-file-validate` on both installed `.desktop` entries; `bash scripts/build-release.sh`
+   and inspect the `.deb` with `dpkg-deb --info`, `dpkg-deb --contents`; extract and run the
+   wrappers (see `docs/RELEASE.md`).
+7. Push the tag and confirm GitHub Actions CI + Release workflows succeed.
 
 Known gaps / future test ideas: CPI count-ratio measurement with a ruler, a
 steady-duration polling capture at 250/500 Hz, long-running stress test of the
 effect thread, Firefox/Safari manual pass of the panel UI (only Chromium automated
-today), packaging install in a disposable VM (`lintian` clean).
+today), packaging install in a disposable VM (`lintian` clean), tray test on KDE/XFCE
+(GNOME Wayland + AppIndicator extension covered here).
 
 > AI生成

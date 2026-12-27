@@ -1,4 +1,4 @@
-# Implementation notes (v1.1.1)
+# Implementation notes (v1.2.0)
 
 This document describes **what** was built for `sims4-mousectl` / `sims4-mouse-panel`
 and how it maps to the reference: SteelSeries Engine 3.2.6's “The Sims 4 Config”
@@ -32,6 +32,7 @@ backend; the UI is a same-origin HTML/CSS/JS single-page app served by the tool 
 | Brightness (low/medium/high in the LED widget) | Software brightness scaling (35 % / 65 % / 100 % of RGB, because the firmware has no brightness command) | Implemented, labelled “software-scaled” |
 | 4 CPI levels 400 / 800 / 1200 / 1600 | Circular CPI gauge, click the ring, arrow buttons or ←/→ keys; sends `03 00 level` | Implemented (descriptor-derived) |
 | Polling rate 125 / 250 / 500 Hz | Waveform graph + 3-stop slider; sends `04 00 level` | Implemented (125 Hz measured on hardware; 250/500 descriptor-derived) |
+| Application menu / resident tray icon | Two menu entries: “Sims 4 Mouse Panel” (opens panel + tray) and “Sims 4 Mouse Tray”; tray menu with Open Control Panel, status, Quick Lighting, Start on Login, Quit | Implemented (v1.2.0) |
 | Rebind 5 buttons + macros | ACTIONS list and B1–B5 hotspots for parity, **no remapping** | Intentionally not implemented (driver-level feature; Linux remapping belongs to the OS input layer, e.g. `input-remapper`) |
 | Multiple configurations | Named profiles saved to `~/.config/sims4-mousectl/panel.json`; NEW / switch / delete | Implemented |
 | LIVE PREVIEW ON, REVERT, SAVE | Live preview toggle (staged edits when off), REVERT to last saved snapshot, SAVE writes flash (`09 00`) | Implemented |
@@ -42,6 +43,7 @@ backend; the UI is a same-origin HTML/CSS/JS single-page app served by the tool 
 bin/
   sims4-mousectl            source-checkout launcher (CLI)
   sims4-mouse-panel         source-checkout launcher (GUI panel)
+  sims4-mouse-tray          source-checkout launcher (resident tray icon)
 sims4_mousectl/
   protocol.py               33-byte HID frames, command constants, DPI/polling maps
   colors.py                 color parsing, HSV/RGB math
@@ -52,23 +54,26 @@ sims4_mousectl/
     state.py                profile schema, validation, defaults, preset summaries
     controller.py           PanelController: HID I/O, effect thread, diff apply, profiles
     server.py               ThreadingHTTPServer on 127.0.0.1, token + Host checks, CSP
-    launcher.py             `sims4-mouse-panel` argument parser and server lifecycle
+    launcher.py             `sims4-mouse-panel` / `sims4-mouse-tray` arguments, server lifecycle, tray hand-over
+    tray.py                 GTK3 + Ayatana AppIndicator tray icon, quick lighting, autostart, runtime URL file
     static/
       index.html            panel markup + original mouse SVG artwork
       app.css               dark/orange theme, responsive rules
       app.js                state sync, picker, presets, gauge, slider, profiles, dialog
 packaging/
   sims4-mouse-panel.svg     app icon (original Plumbob mark)
-  sims4-mouse-panel.desktop.in
-  launchers/                /usr/bin wrappers for the .deb
+  sims4-mouse-panel.desktop.in   "Sims 4 Mouse Panel" entry (tray + browser)
+  sims4-mouse-tray.desktop.in    "Sims 4 Mouse Tray" entry (tray only)
+  launchers/                /usr/bin wrappers for the .deb (CLI, panel, tray)
   deb/                      control, postinst, postrm, copyright templates
 scripts/
   build-deb.sh              builds dist/sims4-mousectl_<ver>_all.deb
   build-release.sh          builds .deb + source tarball + SHA256SUMS
   ui_smoke.py               headless-Chromium end-to-end UI checks (30 checks)
+  hw_verify.py              real-hardware usbmon wire verification (11 checks)
 udev/60-sims4-mouse.rules   udev rule granting the seat user access to hidraw
-install.sh                  source-tree installer (udev + launchers + desktop entry)
-tests/                      93 unittest cases (no hardware, no browser needed)
+install.sh                  source-tree installer (udev + launchers + desktop entries)
+tests/                      100 unittest cases (no hardware, no browser needed)
 docs/                       protocol, implementation, technical, testing, release notes
 ```
 
@@ -229,11 +234,50 @@ used by the controller to decide whether lighting must be re-applied.
   820 px the sidebar hides and columns stack.  Tested without horizontal overflow at
   1280×800 and 1024×768.
 
-### 4.5 CLI integration
+### 4.5 Starting it: application menu and tray (v1.2.0)
 
-`sims4-mousectl gui [--port N] [--no-browser]` forwards to `panel.launcher.main`
-(plus the global `--dry-run` flag).  `bin/sims4-mouse-panel` and the `sims4-mouse-panel`
-console script call the launcher directly.  The launcher prints the panel URL,
+* **Desktop entries** (installed by `install.sh` and the `.deb`):
+  * `sims4-mouse-panel.desktop` — “Sims 4 Mouse Panel”; `Exec=<tray-launcher> --open`:
+    starts the server + tray icon and opens the panel in the browser.  Launching it again
+    reuses the running tray instance and just opens the browser.
+  * `sims4-mouse-tray.desktop` — “Sims 4 Mouse Tray”; `Exec=<tray-launcher>`: starts the
+    resident tray icon only (also the target written by the tray's Start on Login toggle).
+* **Tray launcher** — `sims4-mouse-tray` (and `sims4-mouse-panel --tray`, `sims4-mousectl gui --tray`)
+  runs the same loopback server in a daemon thread and then blocks in a GTK3 main loop with an
+  Ayatana AppIndicator icon.  `--open` additionally opens the browser on startup.
+* **Interpreter hand-over** — the tray needs PyGObject/GTK.  When the current interpreter cannot
+  `import gi` (for example a bundled/dev Python), the launcher probes `/usr/bin/python3*` for a
+  Python with `gi` and `os.execv`s into `launcher.main_tray` with the same arguments; if no such
+  Python exists it falls back to the plain browser panel (`TrayUnavailable`).
+* **Tray menu** (`Gtk.Menu` attached through DBusMenu):
+  * `Open Control Panel` (also the secondary/middle-click target where supported);
+  * a disabled status line refreshed every 3 s (`Connected · fw 1.50`, `Connected (dry-run)`,
+    `Device offline`);
+  * `Quick Lighting` submenu: Steady Red / Steady Sims Green / Steady Blue / Color Shift:
+    Aurora, Ember, Ocean, Spectrum / LED Off.  Actions force live preview on and apply the
+    merged state to the active profile (persisted to `panel.json`);
+  * `Start on Login` check item — creates/removes
+    `~/.config/autostart/sims4-mouse-tray.desktop` (`Exec` prefers `sims4-mouse-tray` on `PATH`,
+    else the checkout launcher; `X-GNOME-Autostart-enabled=true`);
+  * `Quit` — sets the indicator passive, shuts the HTTP server down, stops the effect thread and
+    closes the device, removes the runtime file, quits GTK.  SIGINT/SIGTERM/SIGHUP take the same
+    path.
+* **Single instance** — while running, the tray writes
+  `$XDG_RUNTIME_DIR/sims4-mousectl/sims4-mousectl-tray.json` (`{"pid", "url", "version"}`).
+  `sims4-mouse-panel`, `sims4-mouse-tray` and `sims4-mousectl gui` check this file when using the
+  default port/config (not `--dry-run`, not `--no-reuse`): if the PID is alive and the URL accepts
+  TCP connections they reuse it (opening the browser when appropriate) and exit 0 instead of
+  starting a second server.  Stale/dead entries are ignored.
+* **Icon** — the indicator looks for `sims4-mouse-panel.svg` in the repo `packaging/` directory,
+  the system hicolor theme or the user's hicolor theme and passes that directory via
+  `set_icon_theme_path`; the icon file is the same original SVG installed by the desktop entries.
+
+### 4.6 CLI integration
+
+`sims4-mousectl gui [--port N] [--no-browser] [--tray] [--open]` forwards to
+`panel.launcher.main` (plus the global `--dry-run` flag).  `bin/sims4-mouse-panel` and
+the `sims4-mouse-panel` console script call `main`; `bin/sims4-mouse-tray` and the
+`sims4-mouse-tray` console script call `main_tray` (tray default on).  The launcher prints the panel URL,
 opens `webbrowser.open(url)` unless `--no-browser`, serves until Ctrl-C and shuts
 down the controller (stopping the effect thread and closing the device).
 
@@ -255,6 +299,10 @@ down the controller (stopping the effect thread and closing the device).
 * **1.0.0** (2026-12-26) – CLI + library, udev rule, installer, protocol documentation,
   60 unit tests; published to GitHub and Gitee.
 * **1.0.1 / main fix** – CI smoke-test argument order and Python matrix (3.10–3.13).
+* **1.2.0** (2026-12-27) – resident system-tray icon (`sims4-mouse-tray`, GTK3 + Ayatana
+  AppIndicator) with quick lighting actions, status, Start on Login and Quit; two application
+  menu entries; single-instance URL reuse; interpreter hand-over; tray helper tests (100 unit
+  tests total); docs/release updates.
 * **1.1.1** (2026-12-26) – patch: `install.sh` desktop entry now uses the full icon path
   (`.svg`) for broader desktop compatibility; release log and docs updates.
 * **1.1.0** (2026-12-26) – graphical panel, CPI/polling commands and widgets,
