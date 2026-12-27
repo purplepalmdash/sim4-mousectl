@@ -6,11 +6,11 @@ Architecture: all
 Maintainer: purplepalmdash <purplepalmdash@users.noreply.github.com>
 Installed-Size: @SIZE@
 Depends: python3 (>= 3.10)
-Recommends: xdg-utils
+Recommends: xdg-utils, python3-gi, gir1.2-ayatanaappindicator3-0.1
 Homepage: https://github.com/purplepalmdash/sim4-mousectl
 Description: Linux lighting, CPI and polling control for the SteelSeries The Sims 4 Gaming Mouse
- CLI (sims4-mousectl) and graphical panel (sims4-mouse-panel) for the SteelSeries
- "The Sims 4 Gaming Mouse" (USB 1038:1386). Controls the single RGB LED zone
- (steady colours, Windows-style Color Shift presets, custom gradients, breathing,
- rainbow), the four CPI steps and the polling rate directly over hidraw, without
- vendor software or Wine.
+ CLI (sims4-mousectl), graphical panel (sims4-mouse-panel) and resident tray
+ icon (sims4-mouse-tray) for the SteelSeries "The Sims 4 Gaming Mouse"
+ (USB 1038:1386). Controls the single RGB LED zone (steady colours, Windows-style
+ Color Shift presets, custom gradients, breathing, rainbow), the four CPI steps
+ and the polling rate directly over hidraw, without vendor software or Wine.

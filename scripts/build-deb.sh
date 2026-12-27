@@ -31,15 +31,23 @@ mkdir -p "$STAGE/DEBIAN" \
 # Launchers
 install -m 0755 packaging/launchers/sims4-mousectl "$STAGE/usr/bin/sims4-mousectl"
 install -m 0755 packaging/launchers/sims4-mouse-panel "$STAGE/usr/bin/sims4-mouse-panel"
+install -m 0755 packaging/launchers/sims4-mouse-tray "$STAGE/usr/bin/sims4-mouse-tray"
 
 # udev rule (helps hidraw permissions on desktop systems)
 install -m 0644 udev/60-sims4-mouse.rules "$STAGE/usr/lib/udev/rules.d/60-sims4-mouse.rules"
 
-# Desktop entry + icon
-sed -e 's|@LINK@|/usr/bin/sims4-mouse-panel|g' \
+# Desktop entries + icon ("Sims 4 Mouse Panel" opens the browser + keeps a tray icon;
+# "Sims 4 Mouse Tray" starts the resident tray icon only)
+sed -e 's|@TRAY@|/usr/bin/sims4-mouse-tray|g' \
+    -e 's|@LINK@|/usr/bin/sims4-mouse-panel|g' \
     -e 's|@ICON@|sims4-mouse-panel|g' \
     packaging/sims4-mouse-panel.desktop.in > "$STAGE/usr/share/applications/sims4-mouse-panel.desktop"
-chmod 0644 "$STAGE/usr/share/applications/sims4-mouse-panel.desktop"
+sed -e 's|@TRAY@|/usr/bin/sims4-mouse-tray|g' \
+    -e 's|@LINK@|/usr/bin/sims4-mouse-tray|g' \
+    -e 's|@ICON@|sims4-mouse-panel|g' \
+    packaging/sims4-mouse-tray.desktop.in > "$STAGE/usr/share/applications/sims4-mouse-tray.desktop"
+chmod 0644 "$STAGE/usr/share/applications/sims4-mouse-panel.desktop" \
+           "$STAGE/usr/share/applications/sims4-mouse-tray.desktop"
 install -m 0644 packaging/sims4-mouse-panel.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/sims4-mouse-panel.svg"
 
 # Documentation
