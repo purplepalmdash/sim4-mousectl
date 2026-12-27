@@ -6,7 +6,7 @@ Working progress log for the project (last updated: 2026-12-27).
 * Repositories (dual remote):
   * GitHub `git@github.com:purplepalmdash/sim4-mousectl.git` (`origin`)
   * Gitee `git@gitee.com:dash1218/sim4-mousectl.git` (`gitee`)
-* Latest release: **v1.1.1**; v1.2.0 (tray icon + menu launchers) is being released — see “Release log”
+* Latest release: **v1.2.0** (v1.0.0, v1.1.0, v1.1.1 and v1.2.0 are all published to both remotes)
 
 ## Status board
 
@@ -26,7 +26,7 @@ Working progress log for the project (last updated: 2026-12-27).
 | v1.1.0 commit + tag + push to GitHub & Gitee + release verification | ✅ done — release published, CI/Release workflows green | see “Release log” below |
 | v1.1.1 patch release (install.sh desktop icon path fix + docs) | ✅ done — release published, CI/Release workflows green | see “Release log” below |
 | v1.2.0: resident tray icon (`sims4-mouse-tray`, GTK3/Ayatana AppIndicator), two application-menu entries, Quick Lighting, Start on Login, single-instance reuse | ✅ implemented & tested (100 unit tests, real GNOME desktop tray session) | `panel/tray.py`, `packaging/sims4-mouse-*.desktop.in`, `docs/TESTING.md` §5.1 |
-| v1.2.0 release: commit + tag + push to GitHub & Gitee + CI/Release verification | 🔄 in progress at time of writing | see “Release log” |
+| v1.2.0 release: commit + tag + push to GitHub & Gitee + CI/Release verification | ✅ done — release published, CI/Release workflows green | see “Release log” |
 | Restore mouse to steady red + flash saved | ✅ done after every hardware test | `scripts/hw_verify.py` leaves red saved |
 
 ## Timeline (2026-12-26)
@@ -130,12 +130,28 @@ Working progress log for the project (last updated: 2026-12-27).
 * Gitee mirrors `main` = `23ec989` and tag `v1.1.1` (release assets remain canonical on
   GitHub).
 
-### v1.2.0 — 2026-12-27 (releasing)
+### v1.2.0 — 2026-12-27 (published, latest)
 
 * Contents: resident tray icon + application-menu launchers (`sims4-mouse-tray`, two desktop
   entries), tray quick lighting/status/Start on Login/Quit, single-instance reuse, tray tests &
   docs; see `CHANGELOG.md` and `RELEASE_NOTES.md`.
-* Release commit/tag/push, CI and GitHub Release results: filled in right after the push below.
+* Release commit **`889c1bf`** (`docs: 托盘图标/应用菜单/自启动/单实例文档与 v1.2.0 发布说明`),
+  annotated tag **`v1.2.0`**; `main` and tag pushed to both remotes (`origin` GitHub + `gitee`).
+* GitHub Actions for `889c1bf`: CI #10 (main) and CI #11 (tag `v1.2.0`) **success**;
+  Release #3 **success**.
+* GitHub Release <https://github.com/purplepalmdash/sim4-mousectl/releases/tag/v1.2.0> assets:
+  * `sims4-mousectl_1.2.0_all.deb` — ≈ 77 KB,
+    sha256 `4b3f7b805eba584794235da111045105da7cde62629c210ec561983d559fd874`
+  * `sims4-mousectl-1.2.0.tar.gz` — 443 KB,
+    sha256 `0e2021c35c0cdd712df2c83d00d5eb882ecbf650b9fc4cd4a1a0726fe6142d32`
+    (matches the local `dist/` build)
+  * `SHA256SUMS` — sha256 `e0e02e01a5ab5deb8402b6f87e84b23bfd2f427e1d6f0907baa0693069ada74d`
+* Local `dist/` build of `889c1bf`: deb 78,520 bytes sha256 `5f95417a…cd05`, source tarball
+  453,980 bytes sha256 `0e2021c3…2d32` (use the GitHub-hosted `SHA256SUMS` for downloads).
+* Gitee mirrors `main` = `889c1bf` and tag `v1.2.0`; local desktop entries/symlinks were updated
+  with `install.sh` (Sims 4 Mouse Panel → `sims4-mouse-tray --open`, Sims 4 Mouse Tray →
+  `sims4-mouse-tray`).  Device left steady red + saved (`hw_verify.py` 11/11 after the tray
+  measurements; `usbmon` module was reloaded after the overnight reboot).
 
 ## Verified on hardware (summary)
 
