@@ -1,11 +1,11 @@
 # Test documentation
 
 Test levels, what they cover, how to reproduce them and the results recorded on
-2026-12-27 (version 1.3.0 — adds i18n; lighting protocol identical to 1.1.0; mouse firmware 1.50).
+2026-12-27 (version 1.4.0 — adds 9 README translations; lighting protocol identical to 1.1.0; mouse firmware 1.50).
 
 | Level | Location | Hardware needed | Result (2026-12-26) |
 | --- | --- | --- | --- |
-| Unit tests (`unittest`) | `tests/` | no | **104 tests OK** |
+| Unit tests (`unittest`) | `tests/` | no | **106 tests OK** |
 | Headless UI smoke (Playwright) | `scripts/ui_smoke.py` | no (dry-run panel) | **42/42 checks passed** (5 consecutive runs) |
 | Real-hardware wire verification (`usbmon`) | `scripts/hw_verify.py` | mouse + usbmon | **11/11 checks passed** |
 | Exploratory UI flows (Playwright) | manual session | no | passed (colour drag/hue, hex/RGB, custom stops, dial, slider, profiles, live preview, save/revert); folded into `ui_smoke.py` |
@@ -15,7 +15,7 @@ Test levels, what they cover, how to reproduce them and the results recorded on
 ## 1. Unit tests
 
 ```sh
-python3 -m unittest discover -s tests -v     # 104 tests, ~4 s, no hardware
+python3 -m unittest discover -s tests -v     # 106 tests, ~4 s, no hardware
 ```
 
 | Module | Tests | What it exercises |
@@ -25,6 +25,7 @@ python3 -m unittest discover -s tests -v     # 104 tests, ~4 s, no hardware
 | `tests/test_effects.py` | 19 | cyclic and closed gradients, single/two-stop gradients, all five preset definitions, steady/breathe/rainbow/shift, interval clamp (10 ms rule), `plan_total_time` (repeat/duration), tick counts incl. non-integer periods |
 | `tests/test_device.py` | 6 | `/sys/class/hidraw` scanning with fake sysfs (picks usage page `0xFFC0`, ignores other devices, fallback, missing device/sysfs), dry-run transport validation |
 | `tests/test_cli.py` | 20 | every CLI subcommand under `--dry-run` with a patched transport: exact frame sequences for colour/off/save, colour parsing errors, preset/shift/breathe/rainbow frame counts and values, repeat/duration limits, quiet mode, bad options, usage errors |
+| `tests/test_docs.py` | 2 | README editions for the 9 languages exist, are substantial, cross-link to all other language files and have no broken local relative links (`docs/…`, images, LICENSE, …) |
 | `tests/test_panel.py` | 42 | state validation (field types, ranges, unknown fields), preset helpers, config store round-trip/corruption, controller lifecycle (startup frames, diff apply, brightness scaling, colorshift worker start/stop, live preview staging, save/revert/persistence, profile lifecycle, reconnect, invalid state), HTTP server (token, Host check, CSP, static path whitelist incl. locale JSON, JSON/413/415/404/400 errors, all action endpoints, body-size limit), launcher/CLI parsing incl. `--lang`, XDG config path, **tray helpers** (autostart entry round-trip + localized names, runtime file/live-URL reuse with live/dead PID + unreachable port, garbage handling, quick-action table, icon directory, tray parser defaults, `gui --tray --open --lang` forwarding), **i18n** (locale normalization + env detection, translator fallback/interpolation, locale-file key/placeholder parity for en/zh-CN/zh-TW/ja, quick-action label translation) |
 
 CI fix note: the first CI run (commit `d500a43`) failed because the smoke step passed
@@ -133,6 +134,18 @@ Additional wire evidence collected earlier with the CLI:
   descriptor/Engine UI; no independent movement-count measurement was performed.
   The commands are sent by the panel only when the user changes CPI.
 
+## 5.0 README translations check (v1.4.0)
+
+* `tests/test_docs.py` (2 tests, part of the 106-test suite) verifies that all nine README
+  editions (`README.md` 简体中文, `README.zh-TW.md` 繁體中文, `README.en.md` English,
+  `README.ja.md` 日本語, `README.fr.md` Français, `README.es.md` Español, `README.pt.md` Português,
+  `README.ru.md` Русский, `README.ar.md` العربية) exist, are non-trivial, link to every other
+  language's file and contain no broken local links (docs, images, LICENSE, …).
+* Manual review: each new edition follows the same structure (intro, screenshot, feature list,
+  installation via .deb and sources, app-menu/tray start-up, CLI examples, 9-language
+  navigation bar, docs links, hardware-verification summary, limitations, license) and is
+  linked from the top of the two original READMEs as well as from all translated editions.
+
 ## 5.1 Tray icon / application menu checks (v1.2.0, desktop session)
 
 Environment: Ubuntu GNOME (Wayland), `gnome-shell-extension-appindicator` / ubuntu-appindicators enabled,
@@ -143,7 +156,7 @@ Environment: Ubuntu GNOME (Wayland), `gnome-shell-extension-appindicator` / ubun
 normalization/env detection, translator fallback/interpolation, locale-file completeness and
 quick-action label translation; `LauncherTests.test_tray_parser_defaults` and
 `test_cli_gui_passes_tray_flags` cover the CLI flags including `--lang`.  `python3 -m unittest
-discover -s tests` → **104 tests OK**.
+discover -s tests` → **106 tests OK**.
 
 **Live desktop test (manual, dry-run and real device):**
 

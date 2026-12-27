@@ -6,7 +6,7 @@ Working progress log for the project (last updated: 2026-12-27).
 * Repositories (dual remote):
   * GitHub `git@github.com:purplepalmdash/sim4-mousectl.git` (`origin`)
   * Gitee `git@gitee.com:dash1218/sim4-mousectl.git` (`gitee`)
-* Latest release: **v1.3.0** (v1.0.0, v1.1.0, v1.1.1, v1.2.0 and v1.3.0 are all published to both remotes)
+* Latest release: **v1.3.0**; v1.4.0 (9-language README translations) is being released — see “Release log”
 
 ## Status board
 
@@ -27,8 +27,10 @@ Working progress log for the project (last updated: 2026-12-27).
 | v1.1.1 patch release (install.sh desktop icon path fix + docs) | ✅ done — release published, CI/Release workflows green | see “Release log” below |
 | v1.2.0: resident tray icon (`sims4-mouse-tray`, GTK3/Ayatana AppIndicator), two application-menu entries, Quick Lighting, Start on Login, single-instance reuse | ✅ implemented & tested (100 unit tests, real GNOME desktop tray session) | `panel/tray.py`, `packaging/sims4-mouse-*.desktop.in`, `docs/TESTING.md` §5.1 |
 | v1.2.0 release: commit + tag + push to GitHub & Gitee + CI/Release verification | ✅ done — release published, CI/Release workflows green | see “Release log” |
-| v1.3.0: i18n — English / 简体中文 / 繁體中文 / 日本語 for web panel + tray, auto-detect, switcher, `?lang=`/`--lang`, localized desktop/autostart entries, shared locale JSON files | ✅ implemented & tested (104 unit tests, 42-check UI smoke, desktop-session checks) | `panel/static/locale-*.json`, `app.js`, `tray.py`, `docs/TESTING.md` |
+| v1.3.0: i18n — English / 简体中文 / 繁體中文 / 日本語 for web panel + tray, auto-detect, switcher, `?lang=`/`--lang`, localized desktop/autostart entries, shared locale JSON files | ✅ implemented & tested (106 unit tests, 42-check UI smoke, desktop-session checks) | `panel/static/locale-*.json`, `app.js`, `tray.py`, `docs/TESTING.md` |
 | v1.3.0 release: commit + tag + push + CI/Release verification | ✅ done — release published, CI/Release workflows green | see “Release log” |
+| v1.4.0: README translations in 9 languages with cross-language navigation (zh-CN, zh-TW, en, ja, fr, es, pt, ru, ar), link-integrity test (106 unit tests), localized READMEs in deb | ✅ implemented & tested | `README*.md`, `tests/test_docs.py`, `docs/TESTING.md` §5.0 |
+| v1.4.0 release: commit + tag + push + CI/Release verification | 🔄 in progress at time of writing | see “Release log” |
 | Restore mouse to steady red + flash saved | ✅ done after every hardware test | `scripts/hw_verify.py` leaves red saved |
 
 ## Timeline (2026-12-26)
@@ -194,6 +196,18 @@ Working progress log for the project (last updated: 2026-12-27).
 * Note: the tray launched by the owner earlier (pid 27113, v1.2.0 code) was left running untouched;
   its web panel already serves the new i18n assets, its tray menu switches to the localized labels
   after restarting the tray.  Its runtime URL entry was restored (`pid 27113 → :40321`).
+
+11. **README 多语种翻译 (v1.4.0, 2026-12-27)** — 按需求新增 9 种语言的 README：简体中文（`README.md`）、
+    繁體中文（`README.zh-TW.md`）、English（`README.en.md`）、日本語（`README.ja.md`）、Français（`README.fr.md`）、
+    Español（`README.es.md`）、Português（`README.pt.md`）、Русский（`README.ru.md`）、العربية（`README.ar.md`）；
+    每份文档顶部均有指向其它全部语种的导航行，两份原始 README 同步更新；新增 `tests/test_docs.py`（2 项，
+    共 106 项单测）校验各语言文档存在、互相引用且本地链接无断链；deb 文档目录包含全部 9 份 README。
+
+### v1.4.0 — 2026-12-27 (releasing)
+
+* Contents: README translations for 9 languages with cross-language nav, link-integrity test
+  (106 unit tests), localized READMEs shipped in the .deb; see `CHANGELOG.md` / `RELEASE_NOTES.md`.
+* Release commit/tag/push and CI/Release verification: filled in right below after the push.
 
 ## Verified on hardware (summary)
 

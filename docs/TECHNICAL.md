@@ -301,3 +301,11 @@ and panel work without them).
   desktop templates carry `Name[zh_CN|zh_TW|ja]` / `Comment[zh_CN|zh_TW|ja]`.
 * **Validation** — unit tests flatten each locale and compare keys/placeholders against English;
   the Playwright smoke test switches the live page through all four languages and reloads.
+* **README translations** — nine Markdown editions (`README.md` zh-CN, `README.zh-TW.md`,
+  `README.en.md`, `README.ja.md`, `README.fr.md`, `README.es.md`, `README.pt.md`,
+  `README.ru.md`, `README.ar.md`) each carry a navigation line linking to the other eight;
+  `tests/test_docs.py` verifies that every edition exists, links to all other languages and has
+  no broken local relative links.  `scripts/build-deb.sh` ships all of them under
+  `/usr/share/doc/sims4-mousectl/`.
+
+> AI生成

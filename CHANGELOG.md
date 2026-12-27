@@ -3,6 +3,23 @@
 All notable changes to this project are documented here.  The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] - 2026-12-27
+
+### Added
+
+* **README translations in 9 languages** — 简体中文 (`README.md`), 繁體中文 (`README.zh-TW.md`),
+  English (`README.en.md`), 日本語 (`README.ja.md`), Français (`README.fr.md`),
+  Español (`README.es.md`), Português (`README.pt.md`), Русский (`README.ru.md`) and
+  العربية (`README.ar.md`).
+  * every README has a language navigation line linking to all other editions;
+  * the two original READMEs gained the full 9-language bar and a note about README translations
+    in their i18n section; the UI/tray i18n note now distinguishes UI languages (en / zh-CN /
+    zh-TW / ja) from README languages (9);
+  * all nine READMEs are included in the `.deb` documentation (`/usr/share/doc/sims4-mousectl/`).
+* `tests/test_docs.py` (2 tests, total **106 unit tests**) validates that every README edition
+  exists, is non-trivial, links to all other language files and has no broken local links.
+* New section in `docs/TESTING.md` (§5.0) documenting the README translation check.
+
 ## [1.3.0] - 2026-12-27
 
 ### Added

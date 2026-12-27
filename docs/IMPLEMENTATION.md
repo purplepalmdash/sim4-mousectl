@@ -1,4 +1,4 @@
-# Implementation notes (v1.3.0)
+# Implementation notes (v1.4.0)
 
 This document describes **what** was built for `sims4-mousectl` / `sims4-mouse-panel`
 and how it maps to the reference: SteelSeries Engine 3.2.6's “The Sims 4 Config”
@@ -78,8 +78,9 @@ scripts/
   hw_verify.py              real-hardware usbmon wire verification (11 checks)
 udev/60-sims4-mouse.rules   udev rule granting the seat user access to hidraw
 install.sh                  source-tree installer (udev + launchers + desktop entries)
-tests/                      104 unittest cases (no hardware, no browser needed)
+tests/                      106 unittest cases (no hardware, no browser needed)
 docs/                       protocol, implementation, technical, testing, release notes
+README.*.md                 9 language editions (zh-CN, zh-TW, en, ja, fr, es, pt, ru, ar) with cross-links
 ```
 
 ## 4. Panel architecture
@@ -343,10 +344,14 @@ down the controller (stopping the effect thread and closing the device).
 * **1.0.0** (2026-12-26) – CLI + library, udev rule, installer, protocol documentation,
   60 unit tests; published to GitHub and Gitee.
 * **1.0.1 / main fix** – CI smoke-test argument order and Python matrix (3.10–3.13).
+* **1.4.0** (2026-12-27) – documentation localisation: README editions for 9 languages
+  (简体中文, 繁體中文, English, 日本語, Français, Español, Português, Русский, العربية)
+  with cross-language navigation in every file, link-integrity test (`tests/test_docs.py`,
+  106 unit tests total), localized READMEs shipped in the .deb.
 * **1.3.0** (2026-12-27) – internationalisation: English / 简体中文 / 繁體中文 / 日本語 for the
   web panel and tray menu, auto-detection, title-bar language switcher, `?lang=` URL parameter
   and `--lang` launcher option, localized desktop/autostart entries, shared locale JSON files,
-  locale completeness tests (104 unit tests, 42-check UI smoke test).
+  locale completeness tests (106 unit tests, 42-check UI smoke test).
 * **1.2.0** (2026-12-27) – resident system-tray icon (`sims4-mouse-tray`, GTK3 + Ayatana
   AppIndicator) with quick lighting actions, status, Start on Login and Quit; two application
   menu entries; single-instance URL reuse; interpreter hand-over; tray helper tests (100 unit

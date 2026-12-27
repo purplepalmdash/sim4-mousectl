@@ -7,7 +7,7 @@ Thanks for taking a look at sims4-mousectl / sims4-mouse-panel!
 ```sh
 git clone https://github.com/purplepalmdash/sim4-mousectl.git
 cd sims4-mousectl
-python3 -m unittest discover -s tests -v      # 104 tests, ~4 s, no hardware
+python3 -m unittest discover -s tests -v      # 106 tests, ~4 s, no hardware
 ./bin/sims4-mousectl --dry-run color red
 python3 scripts/ui_smoke.py                   # optional Playwright UI smoke test (42 checks)
 ```
@@ -54,6 +54,16 @@ UI and tray strings live in `sims4_mousectl/panel/static/locale-<code>.json` (cu
    `packaging/*.desktop.in`);
 3. run `python3 -m unittest discover -s tests` — `test_locale_files_are_complete_and_consistent`
    checks key/placeholder parity against English.
+
+### README translations
+
+README editions exist for 简体中文 (`README.md`), 繁體中文 (`README.zh-TW.md`), English
+(`README.en.md`), 日本語 (`README.ja.md`), Français (`README.fr.md`), Español (`README.es.md`),
+Português (`README.pt.md`), Русский (`README.ru.md`) and العربية (`README.ar.md`).  Each file
+links to all other language files at the top.  To add or improve an edition, translate from
+`README.en.md` / `README.md`, add the navigation link line to the new file and to the other
+editions, then run `python3 -m unittest tests.test_docs` (or the full suite) — it checks that
+every language file exists, cross-links to all others and has no broken local links.
 
 ## Scope
 
