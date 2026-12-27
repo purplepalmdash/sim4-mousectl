@@ -8,7 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/purplepalmdash/sim4-mousectl)](https://github.com/purplepalmdash/sim4-mousectl/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-简体中文 | [English](README.en.md)
+**语言：** [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
 ![Sims 4 Mouse Panel](docs/images/panel-main.png)
 
@@ -90,6 +90,7 @@ gir1.2-ayatanaappindicator3-0.1`）。缺少这些库时 `sims4-mouse-tray` 会�
 * **翻译文件**：面板与托盘的文案统一放在 `sims4_mousectl/panel/static/locale-<code>.json`（同一份文件同时供网页与
   托盘使用）；网页通过 `data-i18n` 属性 + `t(key, vars)` 取词，缺词回退英文；单元测试校验各语言的键集合与
   `{name}` / `{fw}` 等占位符完全一致，防止漏翻或错位。
+* **README 多语种**：说明文档提供 9 种语言——简体中文、繁體中文、English、日本語、Français、Español、Português、Русский、العربية；每份文档顶部都互相链接到其它 8 种语言（`tests/test_docs.py` 校验跨语言链接与本地相对链接是否完整）。
 * **新增语言**：复制 `locale-en.json` 翻译为 `locale-xx.json`，在 `app.js` 的 `LOCALES`、`tray.py` 的 `LOCALES`
   以及 `launcher.py` / `cli.py` 的 `--lang` 选项里加入新代码，再跑 `python3 -m unittest discover -s tests`
   即可验证完整性。欢迎贡献翻译 PR。
@@ -127,10 +128,10 @@ LED —— 和 Windows 上 SteelSeries Engine 做“颜色渐变”的方式完�
 ### 方式一：`.deb` 包（Release 附件）
 
 从 [GitHub Releases](https://github.com/purplepalmdash/sim4-mousectl/releases) 下载
-`sims4-mousectl_1.3.0_all.deb` 后安装：
+`sims4-mousectl_1.4.0_all.deb` 后安装：
 
 ```sh
-sudo apt install ./sims4-mousectl_1.3.0_all.deb
+sudo apt install ./sims4-mousectl_1.4.0_all.deb
 sims4-mouse-panel        # 或 sims4-mousectl gui；应用菜单里也有 “Sims 4 Mouse Panel”
 sims4-mousectl info
 ```
@@ -238,7 +239,7 @@ LED set to #ff0000
 
 ## 验证与测试
 
-* **104 个单元测试**（无硬件、无浏览器）：协议帧、颜色数学、效果与定时、设备探测、CLI、面板状态机/HTTP/安全、
+* **106 个单元测试**（无硬件、无浏览器）：协议帧、颜色数学、效果与定时、设备探测、CLI、面板状态机/HTTP/安全、
   启动器与配置路径、托盘辅助逻辑（autostart、运行期 URL、托盘参数），以及 i18n 校验（语言归一化/环境检测、
   翻译器回退、4 种语言的键集合与占位符对齐）；CI 在 Python 3.10–3.13 上运行。
 * **42 项 UI 冒烟检查**（`scripts/ui_smoke.py`，Playwright 无头 Chromium）：色盘输入/自定义渐变/预设切换、
@@ -264,7 +265,7 @@ LED set to #ff0000
 ## 开发与构建
 
 ```sh
-python3 -m unittest discover -s tests -v      # 104 个单元测试，无需硬件
+python3 -m unittest discover -s tests -v      # 106 个单元测试，无需硬件
 python3 scripts/ui_smoke.py                   # 42 项 UI 冒烟（可选依赖 playwright + chromium）
 sudo python3 scripts/hw_verify.py             # 11 项真机 usbmon 验证（需要鼠标 + usbmon）
 scripts/build-deb.sh                          # dist/sims4-mousectl_<ver>_all.deb

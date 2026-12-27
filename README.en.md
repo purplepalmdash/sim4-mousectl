@@ -9,7 +9,7 @@ No Wine, no vendor software, no third-party Python packages.
 [![Release](https://img.shields.io/github/v/release/purplepalmdash/sim4-mousectl)](https://github.com/purplepalmdash/sim4-mousectl/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-English | [简体中文](README.md)
+**Languages:** [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
 ![Sims 4 Mouse Panel](docs/images/panel-main.png)
 
@@ -106,6 +106,7 @@ The panel, tray menu and desktop entries ship with these languages:
   (the same files feed both the web UI and the tray).  The web UI uses `data-i18n` attributes plus `t(key, vars)`
   with English fallback; a unit test asserts that every language has the same key set and the same
   `{name}` / `{fw}` placeholders as English, so missing or misaligned translations fail the suite.
+* **README translations** — documentation is available in 9 languages: 简体中文, 繁體中文, English, 日本語, Français, Español, Português, Русский, العربية; every README links to the other eight at the top (`tests/test_docs.py` checks the cross-language nav links and all local relative links).
 * **Adding a language** — copy `locale-en.json` to `locale-xx.json`, translate it, add the code to `LOCALES`
   in `app.js` and `tray.py` and to the `--lang` choices in `launcher.py` / `cli.py`, then run
   `python3 -m unittest discover -s tests`.  Translation PRs are welcome.
@@ -142,11 +143,11 @@ Requirements: Linux with `hidraw` (any current distro) and Python ≥ 3.10 (stan
 
 ### Option 1: `.deb` package (release asset)
 
-Download `sims4-mousectl_1.3.0_all.deb` from
+Download `sims4-mousectl_1.4.0_all.deb` from
 [GitHub Releases](https://github.com/purplepalmdash/sim4-mousectl/releases), then:
 
 ```sh
-sudo apt install ./sims4-mousectl_1.3.0_all.deb
+sudo apt install ./sims4-mousectl_1.4.0_all.deb
 sims4-mouse-panel        # or: sims4-mousectl gui; the app menu also has “Sims 4 Mouse Panel”
 sims4-mousectl info
 ```
@@ -255,7 +256,7 @@ and internals: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and
 
 ## Verification and tests
 
-* **104 unit tests** (no hardware, no browser): protocol frames, colour maths, effect timing,
+* **106 unit tests** (no hardware, no browser): protocol frames, colour maths, effect timing,
   device discovery, CLI, panel state machine/HTTP/security, launcher/config paths, tray helpers
   (autostart file, runtime URL file, tray arguments) and i18n checks (locale normalization/env
   detection, translator fallback, identical key sets + placeholders in en / zh-CN / zh-TW / ja);
@@ -287,7 +288,7 @@ and internals: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and
 ## Development and building
 
 ```sh
-python3 -m unittest discover -s tests -v      # 104 unit tests, no hardware
+python3 -m unittest discover -s tests -v      # 106 unit tests, no hardware
 python3 scripts/ui_smoke.py                   # 42 UI checks (optional playwright + chromium)
 sudo python3 scripts/hw_verify.py             # 11 wire checks with the mouse + usbmon
 scripts/build-deb.sh                          # dist/sims4-mousectl_<ver>_all.deb

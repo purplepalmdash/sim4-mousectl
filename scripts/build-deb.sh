@@ -51,7 +51,7 @@ chmod 0644 "$STAGE/usr/share/applications/sims4-mouse-panel.desktop" \
 install -m 0644 packaging/sims4-mouse-panel.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/sims4-mouse-panel.svg"
 
 # Documentation
-for f in README.md README.en.md CHANGELOG.md; do
+for f in README.md README.en.md README.zh-TW.md README.ja.md README.fr.md README.es.md README.pt.md README.ru.md README.ar.md CHANGELOG.md; do
     [ -f "$f" ] && install -m 0644 "$f" "$STAGE/usr/share/doc/sims4-mousectl/$f"
 done
 for f in protocol.md IMPLEMENTATION.md TECHNICAL.md TESTING.md RELEASE.md; do
